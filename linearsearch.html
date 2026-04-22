@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belajar Pencarian Linear (Linear Search)</title>
+    <!-- Menggunakan Tailwind CSS untuk styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Animasi kustom sederhana */
+        .box-transition {
+            transition: all 0.3s ease;
+        }
+        .pop {
+            transform: scale(1.15);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen p-4 md:p-8 font-sans">
+
+    <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+        
+        <!-- Bagian Header & Teori -->
+        <div class="bg-blue-600 text-white p-6">
+            <h1 class="text-3xl font-bold mb-2">Visualisasi Linear Search</h1>
+            <p class="text-blue-100">
+                Pencarian Linear (Linear Search) adalah algoritma paling sederhana untuk mencari sebuah nilai dalam kumpulan data (array). 
+                Algoritma ini bekerja dengan cara memeriksa setiap elemen satu per satu dari awal hingga akhir, 
+                sampai elemen yang dicari ditemukan atau seluruh data habis diperiksa.
+            </p>
+            <div class="mt-4 flex gap-4 text-sm bg-blue-700 p-3 rounded-lg inline-block">
+                <span><strong>Kompleksitas Waktu:</strong> $O(n)$ (Terburuk)</span>
+                <span><strong>Kompleksitas Ruang:</strong> $O(1)$</span>
+            </div>
+        </div>
+
+        <!-- Bagian Kontrol -->
+        <div class="p-6 border-b border-gray-200 bg-slate-50">
+            <div class="flex flex-col md:flex-row gap-4 items-end">
+                <div class="flex-1 w-full">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Data Array (pisahkan dengan koma)</label>
+                    <input type="text" id="arrayInput" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" value="12, 45, 7, 23, 56, 89, 34, 2, 90">
+                </div>
+                <div>
+                    <button id="btnRandom" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors w-full md:w-auto font-medium">
+                        Acak Data
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-4 items-end mt-4">
+                <div class="w-full lg:w-32">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Angka dicari</label>
+                    <input type="number" id="targetInput" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Cth: 23" value="23">
+                </div>
+                <div class="w-full lg:w-32">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Kecepatan</label>
+                    <input type="range" id="speedInput" min="100" max="2000" value="800" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                </div>
+                <div class="flex gap-2 w-full lg:w-auto flex-1">
+                    <button id="btnSearch" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors w-full font-bold shadow-md">
+                        Mulai Otomatis
+                    </button>
+                    <button id="btnNextStep" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors w-full font-bold shadow-md">
+                        Langkah Manual
+                    </button>
+                </div>
+                <div>
+                    <button id="btnReset" class="px-4 py-2 border border-gray-300 text-gray-600 rounded-lg hover:bg-gray-100 transition-colors w-full lg:w-auto font-medium">
+                        Reset Visual
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bagian Status/Log -->
+        <div class="p-6 bg-white text-center">
+            <h2 id="statusMessage" class="text-xl font-semibold text-gray-700 min-h-[30px]">
+                Pilih "Mulai Otomatis" atau "Langkah Manual" untuk belajar.
+            </h2>
+            <p id="subStatusMessage" class="text-sm text-gray-500 mt-1 min-h-[20px]"></p>
+        </div>
+
+        <!-- Bagian Visualisasi Array -->
+        <div class="p-6 md:p-10 bg-slate-100 overflow-x-auto border-t border-gray-200">
+            <div id="arrayContainer" class="flex flex-nowrap md:flex-wrap gap-3 justify-start md:justify-center items-center min-w-max md:min-w-0 pb-4">
+                <!-- Kotak-kotak angka akan di-generate oleh JavaScript di sini -->
+            </div>
+        </div>
+
+        <!-- Keterangan Warna -->
+        <div class="p-4 flex justify-center gap-6 text-sm text-gray-600 bg-white rounded-b-xl border-t border-gray-200 flex-wrap">
+            <div class="flex items-center gap-2">
+                <div class="w-4 h-4 bg-white border-2 border-slate-300 rounded-sm"></div>
+                <span>Belum dicek</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="w-4 h-4 bg-yellow-300 border-2 border-yellow-500 rounded-sm"></div>
+                <span>Sedang dicek</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="w-4 h-4 bg-slate-200 border-2 border-slate-400 rounded-sm"></div>
+                <span>Tidak cocok</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="w-4 h-4 bg-green-500 border-2 border-green-600 rounded-sm"></div>
+                <span>Ditemukan</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // DOM Elements
+        const arrayInput = document.getElementById('arrayInput');
+        const targetInput = document.getElementById('targetInput');
+        const speedInput = document.getElementById('speedInput');
+        const btnSearch = document.getElementById('btnSearch');
+        const btnNextStep = document.getElementById('btnNextStep');
+        const btnRandom = document.getElementById('btnRandom');
+        const btnReset = document.getElementById('btnReset');
+        const arrayContainer = document.getElementById('arrayContainer');
+        const statusMessage = document.getElementById('statusMessage');
+        const subStatusMessage = document.getElementById('subStatusMessage');
+
+        // State variables
+        let isSearching = false;
+        let currentArray = [];
+        let boxElements = [];
+        
+        // Variables for Manual Stepping
+        let resolveStep = null;
+        let isManualStepping = false;
+        let isCancelled = false;
+
+        // Fungsi pembantu untuk membuat jeda animasi otomatis (delay)
+        const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+        // Fungsi pembantu untuk jeda manual (menunggu klik tombol "Lanjut")
+        function waitForNextStep() {
+            return new Promise(resolve => {
+                resolveStep = resolve;
+                btnNextStep.innerText = "Lanjut Langkah ➔";
+                btnNextStep.classList.remove('bg-purple-600');
+                btnNextStep.classList.add('bg-purple-500', 'animate-pulse');
+            });
+        }
+
+        // Membaca array dari input teks
+        function parseArrayFromInput() {
+            const raw = arrayInput.value;
+            return raw.split(',')
+                .map(item => item.trim())
+                .filter(item => item !== '')
+                .map(item => parseInt(item, 10))
+                .filter(item => !isNaN(item));
+        }
+
+        // Membuat angka acak dan memperbarui input
+        function generateRandomArray() {
+            if (isSearching) return;
+            const size = Math.floor(Math.random() * 6) + 8; // 8 - 13 elemen
+            const newArray = [];
+            for (let i = 0; i < size; i++) {
+                newArray.push(Math.floor(Math.random() * 99) + 1);
+            }
+            arrayInput.value = newArray.join(', ');
+            targetInput.value = newArray[Math.floor(Math.random() * newArray.length)];
+            renderArray();
+        }
+
+        // Menampilkan array ke dalam antarmuka HTML
+        function renderArray() {
+            currentArray = parseArrayFromInput();
+            arrayContainer.innerHTML = '';
+            boxElements = [];
+
+            if (currentArray.length === 0) {
+                statusMessage.innerText = "Array kosong. Masukkan angka pada kotak input.";
+                statusMessage.className = "text-xl font-semibold text-red-500";
+                return;
+            }
+
+            currentArray.forEach((num, index) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = "flex flex-col items-center gap-1";
+
+                const indexLabel = document.createElement('span');
+                indexLabel.className = "text-xs text-slate-400 font-mono";
+                indexLabel.innerText = `[${index}]`;
+
+                const box = document.createElement('div');
+                box.className = `w-14 h-14 md:w-16 md:h-16 flex items-center justify-center text-lg md:text-xl font-bold rounded-lg border-2 box-transition
+                                 bg-white border-slate-300 text-slate-700`;
+                box.innerText = num;
+                box.id = `box-${index}`;
+
+                wrapper.appendChild(indexLabel);
+                wrapper.appendChild(box);
+                arrayContainer.appendChild(wrapper);
+                
+                boxElements.push(box);
+            });
+
+            resetVisuals(false);
+        }
+
+        // Mengembalikan warna-warna kotak ke kondisi semula
+        function resetVisuals(clearMessages = true) {
+            boxElements.forEach(box => {
+                box.className = `w-14 h-14 md:w-16 md:h-16 flex items-center justify-center text-lg md:text-xl font-bold rounded-lg border-2 box-transition
+                                 bg-white border-slate-300 text-slate-700`;
+            });
+            if (clearMessages) {
+                statusMessage.innerText = "Siap memulai pencarian.";
+                statusMessage.className = "text-xl font-semibold text-gray-700 min-h-[30px]";
+                subStatusMessage.innerText = "";
+            }
+        }
+
+        // Mengatur status disable/enable pada kontrol form
+        function setControlsState(disabled, isManual = false) {
+            isSearching = disabled;
+            arrayInput.disabled = disabled;
+            targetInput.disabled = disabled;
+            btnRandom.disabled = disabled;
+
+            if (disabled) {
+                btnSearch.classList.add('opacity-50', 'cursor-not-allowed');
+                btnSearch.disabled = true;
+                arrayInput.classList.add('bg-gray-100');
+
+                if (isManual) {
+                    // Dalam mode manual, tombol "Langkah Manual" tetap aktif
+                    btnNextStep.disabled = false;
+                    btnNextStep.classList.remove('opacity-50', 'cursor-not-allowed');
+                } else {
+                    // Dalam mode otomatis, nonaktifkan tombol manual
+                    btnNextStep.disabled = true;
+                    btnNextStep.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            } else {
+                btnSearch.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnSearch.disabled = false;
+                arrayInput.classList.remove('bg-gray-100');
+
+                btnNextStep.disabled = false;
+                btnNextStep.classList.remove('opacity-50', 'cursor-not-allowed', 'animate-pulse', 'bg-purple-500');
+                btnNextStep.classList.add('bg-purple-600');
+                btnNextStep.innerText = "Langkah Manual";
+            }
+        }
+
+        // Menyelesaikan proses pencarian (berhasil, tidak ditemukan, atau dibatalkan)
+        function finishSearch(complete) {
+            setControlsState(false);
+            if (!complete) {
+                renderArray(); // Reset tampilan langsung
+                statusMessage.innerText = "Pencarian dibatalkan (Reset).";
+                statusMessage.className = "text-xl font-semibold text-gray-700 min-h-[30px]";
+                subStatusMessage.innerText = "";
+            }
+        }
+
+        // Algoritma Linear Search Utama
+        async function runLinearSearch(isManual = false) {
+            if (isSearching) return;
+            
+            isCancelled = false;
+            isManualStepping = isManual;
+
+            const targetVal = parseInt(targetInput.value, 10);
+            if (isNaN(targetVal)) {
+                alert("Masukkan angka target yang valid!");
+                return;
+            }
+
+            renderArray(); 
+            resetVisuals();
+            setControlsState(true, isManual);
+
+            if (isManualStepping) {
+                statusMessage.innerText = `Mode Manual: mencari angka ${targetVal}... (Klik "Lanjut" untuk memproses)`;
+            } else {
+                statusMessage.innerText = `Memulai Linear Search otomatis untuk angka ${targetVal}...`;
+            }
+            statusMessage.className = "text-xl font-semibold text-blue-600 min-h-[30px]";
+            
+            let found = false;
+            let speed = 2100 - parseInt(speedInput.value, 10); // Logika slider kecepatan
+
+            // Jeda awal sebelum iterasi pertama
+            await sleep(500);
+            if (isCancelled) { finishSearch(false); return; }
+
+            // LOOP PENCARIAN LINEAR
+            for (let i = 0; i < currentArray.length; i++) {
+                
+                // --- TAHAP 1: Mengecek (Kuning) ---
+                subStatusMessage.innerText = `Memeriksa indeks [${i}]... apakah ${currentArray[i]} == ${targetVal}?`;
+                boxElements[i].className = `w-14 h-14 md:w-16 md:h-16 flex items-center justify-center text-lg md:text-xl font-bold rounded-lg border-2 box-transition pop
+                                            bg-yellow-300 border-yellow-500 text-yellow-900 shadow-md`;
+                
+                if (isManualStepping) {
+                    await waitForNextStep();
+                } else {
+                    await sleep(speed);
+                }
+                
+                if (isCancelled) { finishSearch(false); return; }
+
+                // --- TAHAP 2: Mengevaluasi Kecocokan (Hijau atau Abu-abu) ---
+                if (currentArray[i] === targetVal) {
+                    // Ditemukan!
+                    boxElements[i].className = `w-14 h-14 md:w-16 md:h-16 flex items-center justify-center text-lg md:text-xl font-bold rounded-lg border-2 box-transition pop
+                                                bg-green-500 border-green-600 text-white shadow-lg shadow-green-200`;
+                    statusMessage.innerText = `Hore! Angka ${targetVal} ditemukan pada indeks [${i}].`;
+                    statusMessage.className = "text-xl font-bold text-green-600 min-h-[30px]";
+                    subStatusMessage.innerText = `Pencarian dihentikan karena target sudah ditemukan.`;
+                    found = true;
+                    break; // Keluar dari loop
+                } else {
+                    // Tidak cocok
+                    subStatusMessage.innerText = `Bukan. ${currentArray[i]} tidak sama dengan ${targetVal}. Lanjut ke elemen berikutnya.`;
+                    boxElements[i].className = `w-14 h-14 md:w-16 md:h-16 flex items-center justify-center text-lg md:text-xl font-bold rounded-lg border-2 box-transition
+                                                bg-slate-200 border-slate-400 text-slate-500 opacity-70`;
+                    
+                    if (isManualStepping) {
+                        await waitForNextStep();
+                    } else {
+                        await sleep(speed / 2);
+                    }
+
+                    if (isCancelled) { finishSearch(false); return; }
+                }
+            }
+
+            // Jika iterasi selesai tapi tidak ditemukan
+            if (!found && !isCancelled) {
+                statusMessage.innerText = `Angka ${targetVal} tidak ditemukan dalam array.`;
+                statusMessage.className = "text-xl font-bold text-red-500 min-h-[30px]";
+                subStatusMessage.innerText = `Seluruh data telah dicek.`;
+            }
+
+            finishSearch(true);
+        }
+
+        // --- Event Listeners ---
+        
+        btnSearch.addEventListener('click', () => runLinearSearch(false)); // Jalankan Mode Otomatis
+        
+        btnNextStep.addEventListener('click', () => {
+            if (!isSearching) {
+                // Mulai pencarian di mode Manual jika belum jalan
+                runLinearSearch(true);
+            } else if (isManualStepping && resolveStep) {
+                // Melangkah ke tahap selanjutnya bila sedang dalam mode Manual
+                btnNextStep.classList.remove('animate-pulse', 'bg-purple-500');
+                btnNextStep.classList.add('bg-purple-600');
+                btnNextStep.innerText = "Memproses...";
+                const tempResolve = resolveStep;
+                resolveStep = null; // Menghindari klik ganda dari pengguna
+                tempResolve();
+            }
+        });
+
+        btnRandom.addEventListener('click', generateRandomArray);
+        
+        btnReset.addEventListener('click', () => {
+            if (isSearching) {
+                // Jika sedang berjalan, hentikan paksa
+                isCancelled = true;
+                if (resolveStep) resolveStep(); // Bangunkan fungsi jika sedang menunggu klik manual
+            } else {
+                renderArray();
+            }
+        });
+        
+        // Render array saat pertama kali halaman dimuat
+        renderArray();
+
+    </script>
+</body>
+</html>

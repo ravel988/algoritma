@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belajar Binary Search</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .box-transition {
+            transition: all 0.4s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- Header -->
+        <div class="bg-blue-600 text-white p-6">
+            <h1 class="text-3xl font-bold mb-2">Belajar Binary Search</h1>
+            <p class="text-blue-100">
+                Binary Search (Pencarian Biner) adalah algoritma pencarian cepat yang bekerja dengan cara membagi dua elemen array yang <strong>sudah diurutkan</strong> secara berulang hingga target ditemukan.
+            </p>
+        </div>
+
+        <!-- Main Content -->
+        <div class="p-6">
+            
+            <!-- Controls -->
+            <div class="flex flex-col gap-4 mb-8 bg-slate-100 p-4 rounded-xl">
+                <!-- Array Input & Randomizer -->
+                <div class="flex flex-col md:flex-row items-end gap-3 pb-4 border-b border-slate-300">
+                    <div class="flex-grow w-full md:w-auto">
+                        <label for="arrayInput" class="block text-sm font-semibold text-slate-600 mb-1">Isi Array (pisahkan dengan koma):</label>
+                        <input type="text" id="arrayInput" value="3, 9, 14, 19, 25, 31, 42, 47, 53, 68, 75, 84, 91" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm">
+                    </div>
+                    <div class="flex gap-2 w-full md:w-auto">
+                        <button id="btnApplyArray" onclick="applyCustomArray()" class="flex-1 md:flex-none bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold transition-colors text-sm whitespace-nowrap">
+                            Terapkan
+                        </button>
+                        <button id="btnRandomArray" onclick="randomizeArray()" class="flex-1 md:flex-none bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg font-semibold transition-colors text-sm whitespace-nowrap">
+                            Acak Angka
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Target Input & Search Controls -->
+                <div class="flex flex-wrap items-end gap-4 pt-1">
+                    <div>
+                        <label for="targetInput" class="block text-sm font-semibold text-slate-600 mb-1">Angka yang dicari (Target):</label>
+                        <input type="number" id="targetInput" value="42" class="w-24 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold text-center">
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="btnStart" onclick="startSearch()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors">
+                            Mulai Pencarian
+                        </button>
+                        <button id="btnNext" onclick="nextStep()" disabled class="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                            Langkah Selanjutnya
+                        </button>
+                        <button onclick="resetAll()" class="bg-slate-500 hover:bg-slate-600 text-white px-4 py-2 rounded-lg font-semibold transition-colors">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Array Visualization -->
+            <div class="mb-8">
+                <h2 class="text-lg font-bold mb-4 text-slate-700">Visualisasi Array:</h2>
+                <!-- Container for boxes -->
+                <div id="arrayContainer" class="flex flex-wrap justify-center gap-2 md:gap-4">
+                    <!-- Array elements will be injected here via JS -->
+                </div>
+                
+                <!-- Legend -->
+                <div class="flex justify-center gap-6 mt-8 text-sm font-medium text-slate-600">
+                    <div class="flex items-center gap-2">
+                        <div class="w-4 h-4 bg-blue-500 rounded border border-blue-600"></div> Pointers (Kiri/Kanan)
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-4 h-4 bg-amber-400 rounded border border-amber-500"></div> Nilai Tengah (Mid)
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-4 h-4 bg-emerald-500 rounded border border-emerald-600"></div> Ditemukan!
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-4 h-4 bg-slate-200 rounded border border-slate-300 opacity-50"></div> Diabaikan
+                    </div>
+                </div>
+            </div>
+
+            <!-- Log / Explanation -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                <h3 class="font-bold text-slate-700 mb-2 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                    </svg>
+                    Penjelasan Langkah:
+                </h3>
+                <p id="logText" class="text-slate-600 text-lg">Silakan masukkan angka target dan klik "Mulai Pencarian".</p>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Array yang sudah diurutkan (syarat wajib Binary Search)
+        let array = [3, 9, 14, 19, 25, 31, 42, 47, 53, 68, 75, 84, 91];
+        
+        // State variables
+        let left = 0;
+        let right = array.length - 1;
+        let mid = -1;
+        let target = null;
+        let isSearching = false;
+        let phase = 'INIT'; // INIT, CALC_MID, COMPARE, DONE
+
+        const arrayContainer = document.getElementById('arrayContainer');
+        const logText = document.getElementById('logText');
+        const btnStart = document.getElementById('btnStart');
+        const btnNext = document.getElementById('btnNext');
+        const targetInput = document.getElementById('targetInput');
+        const arrayInput = document.getElementById('arrayInput');
+        const btnApplyArray = document.getElementById('btnApplyArray');
+        const btnRandomArray = document.getElementById('btnRandomArray');
+
+        // Fungsi inisialisasi tampilan awal array
+        function initArrayView() {
+            arrayContainer.innerHTML = '';
+            array.forEach((value, index) => {
+                const boxWrapper = document.createElement('div');
+                boxWrapper.className = 'flex flex-col items-center gap-1';
+
+                const box = document.createElement('div');
+                box.id = `box-${index}`;
+                box.className = 'box-transition w-12 h-12 md:w-16 md:h-16 flex items-center justify-center text-lg md:text-xl font-bold rounded-lg border-2 border-slate-300 bg-white text-slate-700 shadow-sm relative';
+                box.innerText = value;
+                
+                const indexLabel = document.createElement('div');
+                indexLabel.className = 'text-xs text-slate-400 font-mono';
+                indexLabel.innerText = index;
+
+                const pointerLabel = document.createElement('div');
+                pointerLabel.id = `pointer-${index}`;
+                pointerLabel.className = 'h-5 text-sm font-bold box-transition';
+                pointerLabel.innerText = '';
+
+                boxWrapper.appendChild(pointerLabel);
+                boxWrapper.appendChild(box);
+                boxWrapper.appendChild(indexLabel);
+                arrayContainer.appendChild(boxWrapper);
+            });
+        }
+
+        // Fungsi memperbarui UI (warna kotak dan pointer) berdasarkan state
+        function updateUI() {
+            array.forEach((value, index) => {
+                const box = document.getElementById(`box-${index}`);
+                const pointer = document.getElementById(`pointer-${index}`);
+                
+                // Reset style
+                box.className = 'box-transition w-12 h-12 md:w-16 md:h-16 flex items-center justify-center text-lg md:text-xl font-bold rounded-lg border-2 bg-white shadow-sm';
+                pointer.innerText = '';
+                pointer.className = 'h-5 text-sm font-bold box-transition text-transparent';
+
+                if (!isSearching && phase !== 'DONE') {
+                    box.classList.add('border-slate-300', 'text-slate-700');
+                    return;
+                }
+
+                // Logika Pewarnaan Kotak
+                if (index < left || index > right) {
+                    // Di luar batas pencarian (diabaikan)
+                    box.classList.add('bg-slate-100', 'border-slate-200', 'text-slate-400', 'opacity-50');
+                } else {
+                    // Masih dalam batas pencarian
+                    box.classList.add('border-slate-400', 'text-slate-800');
+                }
+
+                if (phase === 'DONE' && value === target && index === mid) {
+                    // Target ditemukan!
+                    box.classList.remove('bg-white', 'border-slate-400');
+                    box.classList.add('bg-emerald-500', 'border-emerald-600', 'text-white', 'scale-110', 'shadow-md', 'z-10');
+                } else if (index === mid && phase !== 'INIT' && phase !== 'ADJUSTED') {
+                    // Menyorot nilai tengah
+                    box.classList.remove('bg-white', 'border-slate-400');
+                    box.classList.add('bg-amber-400', 'border-amber-500', 'text-slate-900', 'scale-105', 'shadow-md', 'z-10');
+                }
+
+                // Logika Pointer (Label Kiri, Kanan, Mid)
+                let pointerText = [];
+                if (index === left) pointerText.push('L');
+                if (index === right) pointerText.push('R');
+                if (index === mid && phase !== 'INIT' && phase !== 'ADJUSTED') pointerText.push('M');
+
+                if (pointerText.length > 0 && phase !== 'DONE') {
+                    pointer.innerText = pointerText.join(',');
+                    pointer.classList.remove('text-transparent');
+                    if (pointerText.includes('M')) pointer.classList.add('text-amber-500');
+                    else pointer.classList.add('text-blue-600');
+                }
+            });
+        }
+
+        // Fungsi mencetak log
+        function log(message) {
+            logText.innerHTML = message;
+        }
+
+        // Mulai proses pencarian
+        function startSearch() {
+            const inputVal = parseInt(targetInput.value);
+            if (isNaN(inputVal)) {
+                alert("Harap masukkan angka yang valid!");
+                return;
+            }
+
+            target = inputVal;
+            left = 0;
+            right = array.length - 1;
+            mid = -1;
+            isSearching = true;
+            phase = 'INIT';
+            
+            btnStart.disabled = true;
+            btnStart.classList.add('opacity-50', 'cursor-not-allowed');
+            btnNext.disabled = false;
+            targetInput.disabled = true;
+            arrayInput.disabled = true;
+            btnApplyArray.disabled = true;
+            btnRandomArray.disabled = true;
+            btnApplyArray.classList.add('opacity-50', 'cursor-not-allowed');
+            btnRandomArray.classList.add('opacity-50', 'cursor-not-allowed');
+
+            log(`Mencari target <strong>${target}</strong>. Menetapkan batas Kiri (L) di indeks 0 dan batas Kanan (R) di indeks ${right}.<br>Silakan klik "Langkah Selanjutnya".`);
+            updateUI();
+        }
+
+        // Logika langkah demi langkah algoritma Binary Search
+        function nextStep() {
+            if (!isSearching) return;
+
+            // Jika batas kiri sudah melewati batas kanan, artinya data tidak ada
+            if (left > right) {
+                phase = 'DONE';
+                isSearching = false;
+                btnNext.disabled = true;
+                log(`<span class="text-red-500 font-bold">Pencarian selesai!</span> Angka <strong>${target}</strong> tidak ditemukan di dalam array karena batas Kiri telah melewati batas Kanan.`);
+                updateUI();
+                return;
+            }
+
+            if (phase === 'INIT' || phase === 'ADJUSTED') {
+                // Langkah 1: Hitung nilai tengah (Mid)
+                mid = Math.floor((left + right) / 2);
+                phase = 'CALC_MID';
+                log(`<strong>Langkah 1:</strong> Menghitung indeks tengah (M).<br> M = Math.floor((Kiri + Kanan) / 2) = Math.floor((${left} + ${right}) / 2) = <strong>${mid}</strong>.<br>Nilai pada indeks ${mid} adalah <strong>${array[mid]}</strong>.`);
+            } 
+            else if (phase === 'CALC_MID') {
+                // Langkah 2: Bandingkan target dengan nilai tengah
+                if (array[mid] === target) {
+                    phase = 'DONE';
+                    isSearching = false;
+                    btnNext.disabled = true;
+                    log(`<span class="text-emerald-600 font-bold">Hore! Ditemukan!</span><br>Nilai ${array[mid]} sama dengan target ${target}. Pencarian berhasil pada indeks <strong>${mid}</strong>.`);
+                } else if (array[mid] < target) {
+                    left = mid + 1;
+                    phase = 'ADJUSTED';
+                    log(`<strong>Langkah 2:</strong> Membandingkan <strong>${array[mid]}</strong> dengan <strong>${target}</strong>.<br>Karena ${array[mid]} < ${target}, maka target pasti berada di paruh <strong>KANAN</strong>.<br>Menggeser batas Kiri (L) menjadi M + 1 (indeks <strong>${left}</strong>). Bagian kiri diabaikan.`);
+                } else {
+                    right = mid - 1;
+                    phase = 'ADJUSTED';
+                    log(`<strong>Langkah 2:</strong> Membandingkan <strong>${array[mid]}</strong> dengan <strong>${target}</strong>.<br>Karena ${array[mid]} > ${target}, maka target pasti berada di paruh <strong>KIRI</strong>.<br>Menggeser batas Kanan (R) menjadi M - 1 (indeks <strong>${right}</strong>). Bagian kanan diabaikan.`);
+                }
+            }
+            
+            updateUI();
+        }
+
+        // Reset aplikasi
+        function resetAll() {
+            isSearching = false;
+            phase = 'INIT';
+            left = 0;
+            right = array.length - 1;
+            mid = -1;
+            target = null;
+            
+            btnStart.disabled = false;
+            btnStart.classList.remove('opacity-50', 'cursor-not-allowed');
+            btnNext.disabled = true;
+            targetInput.disabled = false;
+            arrayInput.disabled = false;
+            btnApplyArray.disabled = false;
+            btnRandomArray.disabled = false;
+            btnApplyArray.classList.remove('opacity-50', 'cursor-not-allowed');
+            btnRandomArray.classList.remove('opacity-50', 'cursor-not-allowed');
+            
+            log('Silakan masukkan angka target dan klik "Mulai Pencarian".');
+            initArrayView();
+            updateUI();
+        }
+
+        // Fungsi menerapkan array dari input manual
+        function applyCustomArray() {
+            const rawInput = arrayInput.value;
+            const newArray = rawInput.split(',')
+                .map(item => parseInt(item.trim(), 10))
+                .filter(item => !isNaN(item));
+
+            if (newArray.length === 0) {
+                alert("Masukkan setidaknya satu angka yang valid!");
+                return;
+            }
+
+            // Ingat: Binary Search wajib menggunakan array yang sudah urut!
+            array = newArray.sort((a, b) => a - b);
+            arrayInput.value = array.join(', '); // Perbarui input dengan versi yang sudah urut
+            resetAll();
+        }
+
+        // Fungsi mengacak array otomatis
+        function randomizeArray() {
+            const length = Math.floor(Math.random() * 8) + 8; // Panjang 8 sampai 15
+            const newArray = [];
+            for (let i = 0; i < length; i++) {
+                newArray.push(Math.floor(Math.random() * 100)); // Angka 0 - 99
+            }
+            
+            // Hapus duplikasi menggunakan Set, lalu urutkan
+            const uniqueArray = [...new Set(newArray)];
+            array = uniqueArray.sort((a, b) => a - b);
+            
+            arrayInput.value = array.join(', ');
+            
+            // Atur angka target secara otomatis (70% peluang angka ada di dalam array, 30% tidak ada)
+            const isTargetInArray = Math.random() > 0.3;
+            targetInput.value = isTargetInArray ? array[Math.floor(Math.random() * array.length)] : Math.floor(Math.random() * 100);
+            
+            resetAll();
+        }
+
+        // Jalankan saat pertama kali dimuat
+        window.onload = () => {
+            initArrayView();
+            updateUI();
+        };
+
+    </script>
+</body>
+</html>

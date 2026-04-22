@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belajar Quick Sort Interaktif</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .bar {
+            transition: height 0.2s ease, background-color 0.2s ease;
+            border-radius: 4px 4px 0 0;
+        }
+        .pivot { background-color: #ef4444 !important; } /* Red */
+        .comparing { background-color: #3b82f6 !important; } /* Blue */
+        .sorted { background-color: #10b981 !important; } /* Green */
+        .active-range { background-color: #f59e0b !important; } /* Amber */
+        .default-bar { background-color: #94a3b8; } /* Slate */
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans">
+
+    <div class="max-w-5xl mx-auto p-4 md:p-8">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-slate-800 mb-2">Visualisasi Quick Sort</h1>
+            <p class="text-slate-600">Pahami algoritma pengurutan <i>Divide and Conquer</i> secara visual.</p>
+        </header>
+
+        <!-- Main Visualization Card -->
+        <div class="bg-white rounded-2xl shadow-xl p-6 mb-8">
+            <!-- Visualization Area -->
+            <div id="visualizer-container" class="h-64 flex items-end justify-center gap-1 mb-8 border-b border-slate-100 pb-2">
+                <!-- Bars will be injected here by JS -->
+            </div>
+
+            <!-- Controls -->
+            <div class="flex flex-wrap justify-center gap-4 mb-6">
+                <button id="btn-randomize" class="px-6 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-lg transition">
+                    Acak Data
+                </button>
+                <button id="btn-start" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition shadow-md">
+                    Mulai Sortir
+                </button>
+                <button id="btn-reset" class="px-6 py-2 bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 font-semibold rounded-lg transition">
+                    Reset
+                </button>
+            </div>
+
+            <!-- Speed Control -->
+            <div class="flex flex-col items-center gap-2">
+                <label for="speed" class="text-sm font-medium text-slate-500">Kecepatan Animasi</label>
+                <input type="range" id="speed" min="10" max="500" value="100" class="w-48 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+            </div>
+        </div>
+
+        <!-- Info Panels -->
+        <div class="flex justify-center">
+            <!-- Current Action Explanation -->
+            <div class="bg-white rounded-xl shadow-md p-6 border-t-4 border-indigo-500 w-full max-w-2xl">
+                <h3 class="text-xl font-bold text-slate-800 mb-4">Status Algoritma</h3>
+                <div id="status-box" class="text-slate-700 space-y-3">
+                    <p id="current-step-desc" class="italic text-indigo-600 font-medium text-lg">Siap untuk memulai...</p>
+                    <div class="flex flex-wrap gap-6 mt-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-4 h-4 bg-red-500 rounded"></div>
+                            <span class="text-sm">Pivot</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-4 h-4 bg-blue-500 rounded"></div>
+                            <span class="text-sm">Membandingkan</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-4 h-4 bg-green-500 rounded"></div>
+                            <span class="text-sm">Terurut</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const container = document.getElementById('visualizer-container');
+        const statusDesc = document.getElementById('current-step-desc');
+        const btnStart = document.getElementById('btn-start');
+        const btnRandomize = document.getElementById('btn-randomize');
+        const btnReset = document.getElementById('btn-reset');
+        const speedInput = document.getElementById('speed');
+
+        let array = [];
+        let arraySize = 30;
+        let sortingInProgress = false;
+
+        // Create Random Array
+        function generateArray() {
+            if (sortingInProgress) return;
+            container.innerHTML = '';
+            array = [];
+            for (let i = 0; i < arraySize; i++) {
+                const val = Math.floor(Math.random() * 90) + 10;
+                array.push(val);
+                
+                const bar = document.createElement('div');
+                bar.classList.add('bar', 'default-bar');
+                bar.style.height = `${val * 2.5}px`;
+                bar.style.width = `${100 / arraySize}%`;
+                bar.id = `bar-${i}`;
+                container.appendChild(bar);
+            }
+            statusDesc.innerText = "Data diacak. Siap memulai pengurutan.";
+        }
+
+        // Utility: Sleep for animation
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, 510 - speedInput.value));
+        }
+
+        // Color helper
+        function updateBarColor(index, colorClass) {
+            const bar = document.getElementById(`bar-${index}`);
+            if (bar) {
+                bar.className = 'bar ' + colorClass;
+            }
+        }
+
+        // SWAP logic with UI update
+        async function swap(i, j) {
+            let temp = array[i];
+            array[i] = array[j];
+            array[j] = temp;
+
+            const barI = document.getElementById(`bar-${i}`);
+            const barJ = document.getElementById(`bar-${j}`);
+            
+            barI.style.height = `${array[i] * 2.5}px`;
+            barJ.style.height = `${array[j] * 2.5}px`;
+            await sleep();
+        }
+
+        // PARTITION logic
+        async function partition(low, high) {
+            let pivotValue = array[high];
+            updateBarColor(high, 'pivot');
+            statusDesc.innerText = `Memilih pivot: ${pivotValue} di indeks ${high}`;
+            
+            let i = low - 1;
+
+            for (let j = low; j < high; j++) {
+                updateBarColor(j, 'comparing');
+                statusDesc.innerText = `Membandingkan ${array[j]} dengan pivot ${pivotValue}`;
+                await sleep();
+
+                if (array[j] < pivotValue) {
+                    i++;
+                    statusDesc.innerText = `${array[j]} < ${pivotValue}, tukar ke kiri.`;
+                    await swap(i, j);
+                } else {
+                    statusDesc.innerText = `${array[j]} >= ${pivotValue}, biarkan tetap di kanan.`;
+                }
+                
+                if (j !== i) updateBarColor(j, 'default-bar');
+            }
+
+            statusDesc.innerText = `Menempatkan pivot ${pivotValue} ke posisi akhir yang benar.`;
+            await swap(i + 1, high);
+            
+            // Clean up colors
+            for (let k = low; k <= high; k++) {
+                updateBarColor(k, 'default-bar');
+            }
+            
+            updateBarColor(i + 1, 'sorted');
+            return i + 1;
+        }
+
+        // QUICK SORT Recursive
+        async function quickSort(low, high) {
+            if (low < high) {
+                let pi = await partition(low, high);
+
+                await quickSort(low, pi - 1);
+                // Mark sub-array as sorted
+                for(let k=low; k<=pi; k++) updateBarColor(k, 'sorted');
+                
+                await quickSort(pi + 1, high);
+                // Mark sub-array as sorted
+                for(let k=pi; k<=high; k++) updateBarColor(k, 'sorted');
+            } else if (low === high) {
+                updateBarColor(low, 'sorted');
+            }
+        }
+
+        // Start Sorting
+        btnStart.addEventListener('click', async () => {
+            if (sortingInProgress) return;
+            sortingInProgress = true;
+            btnStart.disabled = true;
+            btnRandomize.disabled = true;
+            btnStart.classList.add('opacity-50');
+
+            await quickSort(0, array.length - 1);
+            
+            // Final check color
+            for (let i = 0; i < array.length; i++) {
+                updateBarColor(i, 'sorted');
+            }
+
+            statusDesc.innerText = "Selesai! Semua data telah terurut.";
+            sortingInProgress = false;
+            btnStart.disabled = false;
+            btnRandomize.disabled = false;
+            btnStart.classList.remove('opacity-50');
+        });
+
+        btnRandomize.addEventListener('click', generateArray);
+        btnReset.addEventListener('click', () => {
+            if (sortingInProgress) {
+                location.reload(); // Hard reset if sorting
+            } else {
+                generateArray();
+            }
+        });
+
+        // Initialize on load
+        window.onload = generateArray;
+    </script>
+</body>
+</html>

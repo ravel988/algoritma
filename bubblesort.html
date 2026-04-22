@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Belajar Bubble Sort</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-slate-50">
+  
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // --- 1. LOGIKA GENERATOR LANGKAH ---
+    const generateSteps = (initialArray) => {
+      const arr = initialArray.map((val, i) => ({ id: `item-${val}-${i}-${Math.random()}`, val }));
+      const steps = [];
+      let n = arr.length;
+      let sortedIndices = [];
+
+      steps.push({
+        arr: [...arr], comparing: [], sorted: [],
+        msg: "Mulai Bubble Sort. Kita akan membandingkan pasangan angka dari kiri ke kanan.",
+        isSwapping: false, activeLine: 0
+      });
+
+      for (let i = 0; i < n; i++) {
+        let swappedInPass = false;
+        steps.push({
+          arr: [...arr], comparing: [], sorted: [...sortedIndices],
+          msg: `Mulai iterasi ke-${i + 1}.`, isSwapping: false, activeLine: 1
+        });
+
+        for (let j = 0; j < n - i - 1; j++) {
+          steps.push({
+            arr: [...arr], comparing: [j, j + 1], sorted: [...sortedIndices],
+            msg: `Membandingkan ${arr[j].val} dan ${arr[j + 1].val}.`, isSwapping: false, activeLine: 3
+          });
+
+          if (arr[j].val > arr[j + 1].val) {
+            steps.push({
+              arr: [...arr], comparing: [j, j + 1], sorted: [...sortedIndices],
+              msg: `Karena ${arr[j].val} > ${arr[j + 1].val}, tukar posisinya.`, isSwapping: true, activeLine: 4
+            });
+
+            let temp = arr[j];
+            arr[j] = arr[j + 1];
+            arr[j + 1] = temp;
+            swappedInPass = true;
+
+            steps.push({
+              arr: [...arr], comparing: [j, j + 1], sorted: [...sortedIndices],
+              msg: `Posisi ditukar.`, isSwapping: false, activeLine: 4
+            });
+          } else {
+            steps.push({
+              arr: [...arr], comparing: [j, j + 1], sorted: [...sortedIndices],
+              msg: `Karena ${arr[j].val} tidak lebih besar, posisi dibiarkan.`, isSwapping: false, activeLine: 5
+            });
+          }
+        }
+
+        sortedIndices.push(n - i - 1);
+        steps.push({
+          arr: [...arr], comparing: [], sorted: [...sortedIndices],
+          msg: `Iterasi selesai. Angka ${arr[n - i - 1].val} sudah di posisi akhir (terurut).`, isSwapping: false, activeLine: 6
+        });
+
+        if (!swappedInPass) {
+          steps.push({
+            arr: [...arr], comparing: [], sorted: arr.map((_, idx) => idx),
+            msg: `Tidak ada pertukaran. Semua data sudah terurut!`, isSwapping: false, activeLine: 7
+          });
+          break;
+        }
+      }
+
+      steps.push({
+        arr: [...arr], comparing: [], sorted: arr.map((_, idx) => idx),
+        msg: "Selesai! Semua angka telah berhasil diurutkan.", isSwapping: false, activeLine: 8
+      });
+
+      return steps;
+    };
+
+    // --- 2. KOMPONEN ANTARMUKA (UI) ---
+    function BubbleSortVisualizer() {
+      const defaultData = [6, 3, 8, 5, 2, 7];
+      const [inputData, setInputData] = useState("6, 3, 8, 5, 2, 7");
+      const [steps, setSteps] = useState([]);
+      const [currentStepIndex, setCurrentStepIndex] = useState(0);
+      const [isPlaying, setIsPlaying] = useState(false);
+      const [speed, setSpeed] = useState(800);
+
+      useEffect(() => { initializeSort(defaultData); }, []);
+
+      useEffect(() => {
+        let timer;
+        if (isPlaying && currentStepIndex < steps.length - 1) {
+          timer = setTimeout(() => { setCurrentStepIndex(prev => prev + 1); }, speed);
+        } else if (currentStepIndex >= steps.length - 1) {
+          setIsPlaying(false);
+        }
+        return () => clearTimeout(timer);
+      }, [isPlaying, currentStepIndex, steps.length, speed]);
+
+      const initializeSort = (arr) => {
+        setSteps(generateSteps(arr));
+        setCurrentStepIndex(0);
+        setIsPlaying(false);
+      };
+
+      const handleApplyCustomData = () => {
+        const parsedData = inputData.split(',').map(item => parseInt(item.trim(), 10)).filter(item => !isNaN(item));
+        if (parsedData.length < 2) return alert("Masukkan minimal 2 angka!");
+        if (parsedData.length > 15) return alert("Maksimal 15 angka ya.");
+        initializeSort(parsedData);
+      };
+
+      const currentStep = steps[currentStepIndex] || null;
+
+      const renderAlgorithmTracker = () => {
+        const lines = [
+          { id: 0, text: "MULAI Bubble Sort" },
+          { id: 1, text: "UNTUK setiap angka (Iterasi Utama):" },
+          { id: 2, text: "  Tandai flag 'ditukar' = salah" },
+          { id: 3, text: "  UNTUK setiap pasangan angka (Kiri & Kanan):" },
+          { id: 4, text: "    JIKA Kiri > Kanan MAKA Tukar Posisinya" },
+          { id: 5, text: "    JIKA TIDAK, biarkan saja" },
+          { id: 6, text: "  Tandai angka paling ujung kanan sebagai 'Terurut'" },
+          { id: 7, text: "  JIKA tidak ada yang ditukar, BERHENTI" },
+          { id: 8, text: "SELESAI" }
+        ];
+
+        return (
+          <div className="bg-slate-800 text-slate-300 rounded-xl p-4 font-mono text-sm shadow-inner h-full border border-slate-700">
+            <h3 className="text-white font-semibold mb-3 flex items-center gap-2 border-b border-slate-700 pb-2">
+              Alur Algoritma
+            </h3>
+            <ul>
+              {lines.map((line) => (
+                <li key={line.id} className={`py-1.5 px-2 my-1 rounded transition-colors duration-300 ${currentStep?.activeLine === line.id ? "bg-blue-600/30 text-blue-300 font-bold border-l-4 border-blue-400" : "border-l-4 border-transparent"}`} style={{ whiteSpace: 'pre' }}>
+                  {line.text}
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      };
+
+      return (
+        <div className="min-h-screen p-4 md:p-8 font-sans">
+          <div className="max-w-6xl mx-auto space-y-6">
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+              <h1 className="text-3xl font-bold text-slate-900 mb-2">Belajar Bubble Sort 🫧</h1>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="space-y-6">
+                <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                  <h3 className="font-semibold text-slate-800 mb-3">Atur Data Array</h3>
+                  <div className="flex gap-2">
+                    <input type="text" value={inputData} onChange={(e) => setInputData(e.target.value)} className="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="Contoh: 5, 2, 9, 1" />
+                    <button onClick={handleApplyCustomData} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium">Terapkan</button>
+                  </div>
+                </div>
+
+                <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                  <h3 className="font-semibold text-slate-800 mb-4">Kontrol Animasi</h3>
+                  <div className="grid grid-cols-2 gap-3 mb-4">
+                    <button onClick={() => setIsPlaying(!isPlaying)} disabled={currentStepIndex >= steps.length - 1} className={`py-2.5 rounded-lg text-sm font-medium text-white ${currentStepIndex >= steps.length - 1 ? 'bg-slate-300' : isPlaying ? 'bg-amber-500' : 'bg-emerald-600'}`}>
+                      {isPlaying ? 'Jeda' : 'Mainkan'}
+                    </button>
+                    <button onClick={() => { setIsPlaying(false); setCurrentStepIndex(prev => Math.min(prev + 1, steps.length - 1)); }} disabled={currentStepIndex >= steps.length - 1} className="py-2.5 bg-blue-100 text-blue-700 rounded-lg text-sm font-medium">
+                      Langkah Selanjutnya
+                    </button>
+                  </div>
+                  <button onClick={() => { setInputData(defaultData.join(", ")); initializeSort(defaultData); }} className="w-full py-2 mb-4 bg-slate-100 text-slate-700 rounded-lg text-sm font-medium">
+                    Reset ke Awal
+                  </button>
+                </div>
+                <div className="hidden lg:block h-72">{renderAlgorithmTracker()}</div>
+              </div>
+
+              <div className="lg:col-span-2 space-y-6">
+                <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 h-[400px] flex flex-col">
+                  <div className="flex-1 relative w-full mt-4 bg-slate-50 rounded-xl overflow-hidden border border-slate-100">
+                    {currentStep && (
+                      <div className="absolute inset-0 p-4">
+                        <div className="relative w-full h-full flex items-end">
+                          {currentStep.arr.map((item) => {
+                            const currentIndex = currentStep.arr.findIndex(x => x.id === item.id);
+                            const totalItems = currentStep.arr.length;
+                            
+                            let blockColor = "bg-blue-400";
+                            let zIndex = 10;
+
+                            if (currentStep.sorted.includes(currentIndex)) {
+                              blockColor = "bg-emerald-400";
+                            } else if (currentStep.comparing.includes(currentIndex)) {
+                              zIndex = 20;
+                              blockColor = currentStep.isSwapping ? "bg-rose-400" : "bg-amber-400";
+                            }
+
+                            const slotWidthPercent = 100 / totalItems;
+                            const maxVal = Math.max(...currentStep.arr.map(x => x.val), 1);
+                            const heightPercent = Math.max((item.val / maxVal) * 100, 15);
+
+                            return (
+                              <div key={item.id} className={`absolute bottom-0 rounded-t-lg transition-all duration-500 ease-in-out border-t-2 border-l-2 border-r-2 flex items-start justify-center pt-2 font-bold text-white ${blockColor}`}
+                                style={{
+                                  left: `${currentIndex * slotWidthPercent}%`,
+                                  width: `${slotWidthPercent * 0.8}%`,
+                                  marginLeft: `${slotWidthPercent * 0.1}%`,
+                                  height: `${heightPercent}%`, zIndex: zIndex
+                                }}>
+                                 <span className="bg-black/20 rounded px-1">{item.val}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="bg-blue-50/80 border border-blue-200 p-6 rounded-2xl shadow-sm min-h-[120px] flex items-center justify-center text-center">
+                  <div>
+                    <span className="text-xs font-bold text-blue-600 uppercase mb-2 block">Langkah {currentStepIndex + 1} dari {steps.length}</span>
+                    <p className="text-lg md:text-xl font-medium text-slate-700">{currentStep ? currentStep.msg : "Memuat..."}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- 3. RENDER KE LAYAR ---
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<BubbleSortVisualizer />);
+  </script>
+</body>
+</html>

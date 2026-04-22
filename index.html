@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algoritma - Halaman Utama</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 50px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 2.5em;
+        }
+
+        .description {
+            color: #666;
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: grid;
+            gap: 15px;
+        }
+
+        .nav-item {
+            transform: translateY(0);
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .nav-link {
+            display: block;
+            padding: 20px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .nav-link:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        .nav-link:active {
+            transform: scale(0.98);
+        }
+
+        .algorithm-name {
+            display: block;
+            font-size: 1em;
+            margin-bottom: 5px;
+        }
+
+        .algorithm-desc {
+            display: block;
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+
+        footer {
+            text-align: center;
+            color: #999;
+            margin-top: 40px;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .nav-link {
+                padding: 15px 20px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Algoritma</h1>
+        <p class="description">
+            Pilih salah satu algoritma di bawah ini untuk mempelajari dan melihat visualisasi cara kerjanya.
+        </p>
+
+        <nav>
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a href="binarysearch.html" class="nav-link">
+                        <span class="algorithm-name">🔍 Binary Search</span>
+                        <span class="algorithm-desc">Pencarian Biner - Algoritma pencarian efisien</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="bubblesort.html" class="nav-link">
+                        <span class="algorithm-name">🫧 Bubble Sort</span>
+                        <span class="algorithm-desc">Pengurutan Gelembung - Algoritma pengurutan sederhana</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="linearsearch.html" class="nav-link">
+                        <span class="algorithm-name">📍 Linear Search</span>
+                        <span class="algorithm-desc">Pencarian Linear - Pencarian berurutan dari awal</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="quicksort.html" class="nav-link">
+                        <span class="algorithm-name">⚡ Quick Sort</span>
+                        <span class="algorithm-desc">Pengurutan Cepat - Algoritma pengurutan sangat efisien</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <footer>
+            <p>© 2026 Pembelajaran Algoritma | Dibuat untuk pembelajaran</p>
+        </footer>
+    </div>
+</body>
+</html>
