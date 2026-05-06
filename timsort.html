@@ -1,319 +1,366 @@
-<!doctype html>
-<html lang="id" class="h-full">
- <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TimSort Algorithm Visualizer</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
-  <script src="/_sdk/element_sdk.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&amp;family=Outfit:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
-  <style>
-        .bar-transition { transition: all 0.3s ease; }
-        .highlight { animation: pulse 0.5s ease; }
-        @keyframes pulse { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(1.1)} }
-        .run-label { font-size: 10px; letter-spacing: 1px; }
-        .glass { background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
-        .step-card { transition: all 0.3s ease; }
-        .step-card:hover { transform: translateY(-2px); }
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualisasi Interaktif Algoritma TimSort</title>
+    <!-- Menggunakan Tailwind CSS untuk styling agar rapi dan modern tanpa file CSS terpisah -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Animasi transisi tinggi bar agar terlihat mulus saat diurutkan */
+        .bar {
+            transition: height 0.1s ease, background-color 0.1s ease;
+            border-radius: 4px 4px 0 0;
+        }
     </style>
-  <style>body { box-sizing: border-box; }</style>
-  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
- </head>
- <body class="h-full w-full overflow-auto" style="background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%); font-family: 'Outfit', sans-serif;">
-  <div class="h-full w-full p-4 md:p-8 flex flex-col gap-6">
-   <!-- Header -->
-   <header class="text-center">
-    <h1 id="main-title" class="text-3xl md:text-4xl font-bold text-white" style="font-family: 'JetBrains Mono', monospace;">TimSort Algorithm</h1>
-    <p class="text-gray-400 mt-2 text-sm md:text-base">Belajar Algoritma Pengurutan Yang Cerdas dan Efisien</p>
-    <div class="mt-3 px-4 py-2 bg-blue-900/30 rounded-lg inline-block text-xs text-blue-300 max-w-2xl">
-     💡 <strong>Penjelasan:</strong> TimSort memecah data besar menjadi bagian kecil, mengurutkannya satu per satu, lalu menggabungkan hasil yang sudah terurut dengan rapi.
-    </div><!-- Learning Panel -->
-    <div class="glass rounded-xl p-4 md:p-6">
-     <h2 class="text-lg font-semibold text-cyan-300 mb-4 flex items-center gap-2"><i data-lucide="book-open" style="width:20px;height:20px;"></i> Cara Membaca Visualisasi</h2>
-     <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-      <div class="flex items-center gap-2 text-xs">
-       <div class="w-6 h-6 rounded bg-amber-400"></div><span class="text-gray-300"><strong>Kuning</strong> = Sedang dibandingkan</span>
-      </div>
-      <div class="flex items-center gap-2 text-xs">
-       <div class="w-6 h-6 rounded bg-emerald-400"></div><span class="text-gray-300"><strong>Hijau</strong> = Sudah terurut</span>
-      </div>
-      <div class="flex items-center gap-2 text-xs">
-       <div class="w-6 h-6 rounded bg-cyan-400"></div><span class="text-gray-300"><strong>Biru</strong> = Sedang digabung</span>
-      </div>
-      <div class="flex items-center gap-2 text-xs">
-       <div class="w-6 h-6 rounded bg-purple-400"></div><span class="text-gray-300"><strong>Ungu</strong> = Bagian aktif</span>
-      </div>
-     </div>
-     <div class="bg-slate-900/50 rounded-lg p-3 text-xs text-gray-300 leading-relaxed"><strong>💡 Tips Belajar:</strong> Mulai dengan tombol "Langkah" untuk melihat setiap proses satu per satu. Setelah paham, gunakan "Mulai" untuk melihat animasi penuh. Geser slider kecepatan untuk melihat detail lebih jelas!
-     </div>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen p-6">
+
+    <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+        
+        <!-- Bagian Penjelasan (Mudah Dimengerti) -->
+        <div class="p-8 bg-blue-600 text-white">
+            <h1 class="text-3xl font-bold mb-4">Mengenal TimSort 🚀</h1>
+            <p class="text-lg mb-4">
+                Bayangkan Anda punya 100 kartu acak dan ingin mengurutkannya. Mengurutkan semuanya sekaligus pasti pusing. Bagaimana kalau kita bagi menjadi kelompok-kelompok kecil (misal 10 kartu per kelompok)?
+            </p>
+            <ul class="list-disc pl-6 space-y-2 text-blue-50">
+                <li><strong>Langkah 1 (Bagi & Rapikan):</strong> Kita bagi kartu jadi tumpukan kecil-kecil (disebut <em>"Run"</em>). Tiap tumpukan kecil ini kita urutkan dengan cara biasa seperti mengurutkan kartu di tangan (ini namanya <strong>Insertion Sort</strong>).</li>
+                <li><strong>Langkah 2 (Gabungkan):</strong> Setelah punya beberapa tumpukan kecil yang masing-masing sudah urut, kita mulai menggabungkan 2 tumpukan menjadi 1 tumpukan yang lebih besar secara perlahan (ini namanya <strong>Merge Sort</strong>).</li>
+                <li><strong>Selesai!</strong> Terus gabungkan sampai hanya tersisa 1 tumpukan besar yang sudah urut sempurna.</li>
+            </ul>
+            <p class="mt-4 italic text-sm">
+                *Fakta unik: Algoritma ini diciptakan oleh Tim Peters pada 2002 dan sekarang menjadi algoritma pengurutan standar bawaan di bahasa pemrograman populer seperti Python dan Java!
+            </p>
+        </div>
+
+        <!-- Area Kontrol (Tombol dan Slider) -->
+        <div class="p-6 border-b border-gray-100 flex flex-col md:flex-row gap-4 items-center justify-between">
+            <div class="flex flex-wrap gap-2">
+                <button id="btn-generate" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-lg transition">
+                    Acak Data Baru
+                </button>
+                <button id="btn-sort-auto" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition shadow-md shadow-blue-200">
+                    Mulai Otomatis
+                </button>
+                <button id="btn-sort-manual" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-lg transition shadow-md shadow-amber-200">
+                    Mode Langkah ➔
+                </button>
+                <button id="btn-next-step" disabled class="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-lg transition shadow-md shadow-emerald-200 opacity-50 cursor-not-allowed hidden">
+                    Lanjut Langkah
+                </button>
+            </div>
+            
+            <div class="flex items-center gap-3 w-full md:w-auto">
+                <label for="speed" class="text-sm font-medium text-gray-500">Kecepatan:</label>
+                <input type="range" id="speed" min="10" max="200" value="50" class="w-full md:w-32 cursor-pointer accent-blue-600">
+            </div>
+        </div>
+
+        <!-- Keterangan Warna -->
+        <div class="px-6 pt-4 flex flex-wrap gap-4 text-xs font-medium text-gray-500 justify-center">
+            <div class="flex items-center gap-1"><div class="w-3 h-3 bg-blue-300 rounded"></div> Belum Diurutkan</div>
+            <div class="flex items-center gap-1"><div class="w-3 h-3 bg-yellow-400 rounded"></div> Sedang Membandingkan</div>
+            <div class="flex items-center gap-1"><div class="w-3 h-3 bg-emerald-400 rounded"></div> Run (Kelompok) Selesai Diurutkan</div>
+            <div class="flex items-center gap-1"><div class="w-3 h-3 bg-purple-500 rounded"></div> Sedang Digabungkan (Merge)</div>
+            <div class="flex items-center gap-1"><div class="w-3 h-3 bg-blue-600 rounded"></div> Urut Sempurna</div>
+        </div>
+
+        <!-- Penjelasan Langkah Saat Ini -->
+        <div class="px-6 mt-6 mb-2">
+            <div id="status-box" class="bg-blue-50 border border-blue-200 text-blue-800 p-4 rounded-lg text-center font-medium shadow-sm min-h-[60px] flex items-center justify-center transition-all duration-300">
+                Silakan pilih "Mulai Otomatis" atau "Mode Langkah".
+            </div>
+        </div>
+
+        <!-- Area Visualisasi Bar -->
+        <div class="p-6 h-80 flex items-end justify-center gap-1 bg-white" id="bars-container">
+            <!-- Bar akan di-generate oleh JavaScript di sini -->
+        </div>
+
     </div>
-   </header><!-- Controls -->
-   <div class="flex flex-wrap justify-center gap-3">
-    <button id="btn-generate" class="glass px-4 py-2 rounded-lg text-cyan-300 hover:bg-cyan-900/30 flex items-center gap-2 text-sm font-semibold"> <i data-lucide="shuffle" style="width:16px;height:16px;"></i> Array Baru </button> <button id="btn-start" class="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white flex items-center gap-2 text-sm font-semibold"> <i data-lucide="play" style="width:16px;height:16px;"></i> Mulai </button> <button id="btn-step" class="glass px-4 py-2 rounded-lg text-emerald-300 hover:bg-emerald-900/30 flex items-center gap-2 text-sm font-semibold"> <i data-lucide="skip-forward" style="width:16px;height:16px;"></i> Langkah </button> <button id="btn-reset" class="glass px-4 py-2 rounded-lg text-rose-300 hover:bg-rose-900/30 flex items-center gap-2 text-sm font-semibold"> <i data-lucide="rotate-ccw" style="width:16px;height:16px;"></i> Reset </button>
-    <div class="glass px-4 py-2 rounded-lg flex items-center gap-2">
-     <i data-lucide="gauge" style="width:14px;height:14px;" class="text-gray-400"></i> <input id="speed-slider" type="range" min="50" max="1000" value="300" class="w-24 accent-cyan-500"> <span id="speed-label" class="text-xs text-gray-400">300ms</span>
-    </div>
-   </div><!-- Status -->
-   <div id="status-bar" class="glass rounded-xl p-3 text-center text-sm text-gray-300">
-    <span id="status-text">Klik "Mulai" untuk menjalankan TimSort atau "Langkah" untuk mode step-by-step</span>
-   </div><!-- Visualization -->
-   <div class="flex-1 glass rounded-xl p-4 flex flex-col">
-    <div class="flex items-end justify-center gap-[2px] flex-1 min-h-[200px]" id="bars-container"></div><!-- Run indicators -->
-    <div id="runs-indicator" class="mt-2 flex flex-wrap gap-1 justify-center min-h-[24px]"></div>
-   </div><!-- Info Panel -->
-   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-    <div class="glass rounded-xl p-4 step-card">
-     <div class="flex items-center gap-2 mb-2">
-      <div class="w-3 h-3 rounded-full bg-amber-400"></div>
-      <h3 class="text-amber-300 font-semibold text-sm">📍 Langkah 1: Bagi Data</h3>
-     </div>
-     <p class="text-gray-400 text-xs leading-relaxed">Data besar dipecah menjadi potongan kecil (kami pakai 4 angka per potongan). Seperti membagi pekerjaan besar menjadi tugas-tugas kecil yang mudah diselesaikan.</p>
-    </div>
-    <div class="glass rounded-xl p-4 step-card">
-     <div class="flex items-center gap-2 mb-2">
-      <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
-      <h3 class="text-emerald-300 font-semibold text-sm">✂️ Langkah 2: Urutkan Setiap Bagian</h3>
-     </div>
-     <p class="text-gray-400 text-xs leading-relaxed">Setiap potongan kecil diurutkan dari kecil ke besar. Insertion Sort sangat cepat untuk bagian kecil karena langsung disisipkan ke posisi yang tepat.</p>
-    </div>
-    <div class="glass rounded-xl p-4 step-card">
-     <div class="flex items-center gap-2 mb-2">
-      <div class="w-3 h-3 rounded-full bg-cyan-400"></div>
-      <h3 class="text-cyan-300 font-semibold text-sm">🔗 Langkah 3: Gabungkan Hasil</h3>
-     </div>
-     <p class="text-gray-400 text-xs leading-relaxed">Potongan-potongan yang sudah terurut digabungkan dengan rapi (seperti menggabung dua antrian orang). Hasilnya adalah seluruh data yang sudah terurut!</p>
-    </div>
-   </div>
-  </div>
-  <script>
-const defaultConfig = {
-    main_title: "TimSort Algorithm",
-    background_color: "#0f0f1a",
-    surface_color: "#1a1a2e",
-    text_color: "#e2e8f0",
-    primary_color: "#06b6d4",
-    secondary_color: "#10b981"
-};
 
-let config = { ...defaultConfig };
+    <script>
+        // === PENGATURAN AWAL ===
+        const container = document.getElementById('bars-container');
+        const btnGenerate = document.getElementById('btn-generate');
+        const btnSortAuto = document.getElementById('btn-sort-auto');
+        const btnSortManual = document.getElementById('btn-sort-manual');
+        const btnNextStep = document.getElementById('btn-next-step');
+        const speedSlider = document.getElementById('speed');
+        const statusBox = document.getElementById('status-box');
+        
+        let array = [];
+        const ARRAY_SIZE = 40; // Jumlah data
+        const RUN_SIZE = 10;   // Ukuran kelompok kecil (Run)
+        let isSorting = false; // Mencegah double-click saat masih sorting
+        let isManualMode = false;
+        let manualResolve = null;
+        let abortController = new AbortController(); // Untuk menghentikan animasi jika di-reset
 
-window.elementSdk.init({
-    defaultConfig,
-    onConfigChange: async (c) => {
-        config = c;
-        document.getElementById('main-title').textContent = c.main_title || defaultConfig.main_title;
-    },
-    mapToCapabilities: (c) => ({
-        recolorables: [
-            { get: () => c.background_color || defaultConfig.background_color, set: (v) => { c.background_color = v; window.elementSdk.setConfig({ background_color: v }); }},
-            { get: () => c.surface_color || defaultConfig.surface_color, set: (v) => { c.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }},
-            { get: () => c.text_color || defaultConfig.text_color, set: (v) => { c.text_color = v; window.elementSdk.setConfig({ text_color: v }); }},
-            { get: () => c.primary_color || defaultConfig.primary_color, set: (v) => { c.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); }},
-            { get: () => c.secondary_color || defaultConfig.secondary_color, set: (v) => { c.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); }}
-        ],
-        borderables: [],
-        fontEditable: {
-            get: () => c.font_family || "Outfit",
-            set: (v) => { c.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
-        },
-        fontSizeable: undefined
-    }),
-    mapToEditPanelValues: (c) => new Map([
-        ["main_title", c.main_title || defaultConfig.main_title]
-    ])
-});
-
-// TimSort Visualization Logic
-const MIN_RUN = 4;
-let array = [];
-let steps = [];
-let stepIndex = 0;
-let isRunning = false;
-let speed = 300;
-let animationTimeout = null;
-
-function generateArray(size = 32) {
-    array = Array.from({ length: size }, () => Math.floor(Math.random() * 95) + 5);
-    steps = [];
-    stepIndex = 0;
-    renderBars(array, []);
-    document.getElementById('runs-indicator').innerHTML = '';
-    updateStatus('📊 Array baru sudah dibuat. Klik "Mulai" untuk menjalankan TimSort atau "Langkah" untuk melihat satu per satu!');
-}
-
-function renderBars(arr, highlights, colors = {}) {
-    const container = document.getElementById('bars-container');
-    const maxVal = Math.max(...arr);
-    
-    if (container.children.length !== arr.length) {
-        container.innerHTML = '';
-        arr.forEach((val, i) => {
-            const bar = document.createElement('div');
-            bar.className = 'bar-transition rounded-t-sm flex-1 max-w-[20px] min-w-[4px]';
-            bar.style.height = `${(val / maxVal) * 100}%`;
-            bar.style.background = getBarColor(i, highlights, colors);
-            container.appendChild(bar);
-        });
-    } else {
-        Array.from(container.children).forEach((bar, i) => {
-            bar.style.height = `${(arr[i] / maxVal) * 100}%`;
-            bar.style.background = getBarColor(i, highlights, colors);
-        });
-    }
-}
-
-function getBarColor(index, highlights, colors) {
-    if (colors.comparing && colors.comparing.includes(index)) return '#f59e0b';
-    if (colors.sorted && colors.sorted.includes(index)) return '#10b981';
-    if (colors.merging && colors.merging.includes(index)) return '#06b6d4';
-    if (colors.run !== undefined && index >= colors.run[0] && index <= colors.run[1]) return '#8b5cf6';
-    if (highlights.includes(index)) return '#f43f5e';
-    return '#475569';
-}
-
-function updateStatus(text) {
-    document.getElementById('status-text').textContent = text;
-}
-
-function showRuns(runs) {
-    const container = document.getElementById('runs-indicator');
-    container.innerHTML = runs.map((r, i) => 
-        `<span class="run-label px-2 py-0.5 rounded bg-purple-900/50 text-purple-300 uppercase">Potongan ${i + 1}: angka ke-${r[0]+1} sampai ke-${r[1]+1}</span>`
-    ).join('');
-}
-
-// Generate TimSort steps
-function generateTimSortSteps() {
-    steps = [];
-    const arr = [...array];
-    const n = arr.length;
-    const runs = [];
-
-    // Langkah 1: Bagi data dan urutkan setiap bagian
-    for (let start = 0; start < n; start += MIN_RUN) {
-        const end = Math.min(start + MIN_RUN - 1, n - 1);
-        runs.push([start, end]);
-        steps.push({ type: 'run-identify', arr: [...arr], run: [start, end], msg: `📍 Menandai potongan: angka ke-${start+1} sampai ke-${end+1} (${end-start+1} angka)` });
-
-        // Insertion sort untuk setiap bagian kecil
-        for (let i = start + 1; i <= end; i++) {
-            const key = arr[i];
-            let j = i - 1;
-            steps.push({ type: 'compare', arr: [...arr], comparing: [i, j], run: [start, end], msg: `Bandingkan angka ${arr[i]} (posisi ${i+1}) dengan ${arr[j]} (posisi ${j+1})` });
-            while (j >= start && arr[j] > key) {
-                arr[j + 1] = arr[j];
-                j--;
-                steps.push({ type: 'shift', arr: [...arr], comparing: [j + 1, j + 2], run: [start, end], msg: `Geser ${arr[j+2]} ke kanan karena lebih besar` });
-            }
-            arr[j + 1] = key;
-            steps.push({ type: 'insert', arr: [...arr], sorted: Array.from({ length: i - start + 1 }, (_, k) => start + k), run: [start, end], msg: `${key} disisipkan di posisi yang tepat` });
+        // Fungsi memperbarui teks status
+        function updateStatus(text) {
+            statusBox.innerHTML = text;
         }
-    }
 
-    steps.push({ type: 'runs-done', arr: [...arr], runs, msg: `✅ Semua ${runs.length} potongan sudah terurut! Sekarang waktunya menggabungkan mereka...` });
+        // Fungsi membuat jeda (delay) untuk animasi atau menunggu tombol klik
+        const sleep = (explanation = "") => {
+            if (explanation) updateStatus(explanation);
 
-    // Langkah 2: Gabungkan potongan-potongan yang sudah terurut
-    let size = MIN_RUN;
-    let passNumber = 1;
-    while (size < n) {
-        for (let left = 0; left < n; left += 2 * size) {
-            const mid = Math.min(left + size - 1, n - 1);
-            const right = Math.min(left + 2 * size - 1, n - 1);
-            if (mid < right) {
-                steps.push({ type: 'merge-start', arr: [...arr], merging: Array.from({ length: right - left + 1 }, (_, k) => left + k), msg: `🔗 Gabung Putaran ${passNumber}: menggabungkan potongan [${left+1}-${mid+1}] dan [${mid+2}-${right+1}]` });
-                merge(arr, left, mid, right);
-                steps.push({ type: 'merge-done', arr: [...arr], sorted: Array.from({ length: right - left + 1 }, (_, k) => left + k), msg: `Hasil penggabungan [${left+1}-${right+1}] sudah rapi!` });
+            return new Promise(resolve => {
+                if (isManualMode) {
+                    // Jika manual, aktifkan tombol lanjut dan tunggu diklik
+                    btnNextStep.disabled = false;
+                    btnNextStep.classList.remove('opacity-50', 'cursor-not-allowed');
+                    manualResolve = resolve;
+
+                    abortController.signal.addEventListener('abort', () => {
+                        resolve(); // Lepaskan promise jika proses dibatalkan
+                    });
+                } else {
+                    // Jika otomatis, gunakan timer
+                    const ms = 220 - speedSlider.value; 
+                    const timeoutId = setTimeout(resolve, ms);
+                    // Jika proses sorting dihentikan paksa, batalkan timeout
+                    abortController.signal.addEventListener('abort', () => {
+                        clearTimeout(timeoutId);
+                        resolve();
+                    });
+                }
+            });
+        };
+
+        // Fungsi membuat array acak dan menampilkannya
+        function generateArray() {
+            if (isSorting) {
+                // Hentikan proses sorting yang sedang berjalan
+                abortController.abort();
+                abortController = new AbortController();
+                isSorting = false;
+            }
+            
+            updateStatus("Silakan pilih 'Mulai Otomatis' atau 'Mode Langkah'.");
+            array = [];
+            container.innerHTML = '';
+            for (let i = 0; i < ARRAY_SIZE; i++) {
+                // Nilai acak antara 10 sampai 100
+                const value = Math.floor(Math.random() * 90) + 10;
+                array.push(value);
+                
+                // Buat elemen div untuk divisualisasikan sebagai bar/batang
+                const bar = document.createElement('div');
+                bar.classList.add('bar', 'w-4', 'sm:w-6', 'bg-blue-300');
+                bar.style.height = `${value}%`;
+                bar.id = `bar-${i}`;
+                container.appendChild(bar);
             }
         }
-        size *= 2;
-        passNumber++;
-    }
 
-    steps.push({ type: 'complete', arr: [...arr], sorted: Array.from({ length: n }, (_, i) => i), msg: '🎉 TimSort selesai! Semua angka sudah terurut dari kecil ke besar!' });
-}
+        // Fungsi untuk mengubah tinggi bar (visualisasi perpindahan data)
+        function updateBarHeight(index, value) {
+            const bar = document.getElementById(`bar-${index}`);
+            if (bar) {
+                bar.style.height = `${value}%`;
+            }
+        }
 
-function merge(arr, l, m, r) {
-    const left = arr.slice(l, m + 1);
-    const right = arr.slice(m + 1, r + 1);
-    let i = 0, j = 0, k = l;
-    while (i < left.length && j < right.length) {
-        if (left[i] <= right[j]) { arr[k++] = left[i++]; }
-        else { arr[k++] = right[j++]; }
-    }
-    while (i < left.length) arr[k++] = left[i++];
-    while (j < right.length) arr[k++] = right[j++];
-}
+        // Fungsi untuk mengubah warna bar
+        function updateBarColor(index, colorClass) {
+            const bar = document.getElementById(`bar-${index}`);
+            if (bar) {
+                // Hapus semua kemungkinan warna sebelumnya
+                bar.classList.remove('bg-blue-300', 'bg-yellow-400', 'bg-emerald-400', 'bg-purple-500', 'bg-blue-600');
+                bar.classList.add(colorClass);
+            }
+        }
 
-function executeStep() {
-    if (stepIndex >= steps.length) {
-        isRunning = false;
-        return;
-    }
-    const step = steps[stepIndex];
-    const colors = {};
-    if (step.comparing) colors.comparing = step.comparing;
-    if (step.sorted) colors.sorted = step.sorted;
-    if (step.merging) colors.merging = step.merging;
-    if (step.run) colors.run = step.run;
+        // === IMPLEMENTASI TIMSORT ===
 
-    renderBars(step.arr, [], colors);
-    updateStatus(`[${stepIndex + 1}/${steps.length}] ${step.msg}`);
+        // 1. Insertion Sort (Untuk mengurutkan kelompok kecil/Run)
+        async function insertionSort(left, right) {
+            await sleep(`<strong>Langkah 1 (Insertion Sort):</strong> Fokus pada kelompok (indeks ${left} sampai ${right}).`);
+            for (let i = left + 1; i <= right; i++) {
+                let temp = array[i];
+                let j = i - 1;
+                
+                updateBarColor(i, 'bg-yellow-400'); // Sedang dipegang
+                await sleep(`Memilih nilai <strong>${temp}</strong> untuk dicari posisi urutnya.`);
 
-    if (step.runs) showRuns(step.runs);
+                while (j >= left && array[j] > temp) {
+                    if(abortController.signal.aborted) return;
+                    
+                    updateBarColor(j, 'bg-yellow-400'); // Sedang dibandingkan
+                    await sleep(`Membandingkan <strong>${array[j]}</strong> dengan <strong>${temp}</strong>. Karena ${array[j]} lebih besar, geser ke kanan.`);
+                    array[j + 1] = array[j];
+                    updateBarHeight(j + 1, array[j]);
+                    
+                    updateBarColor(j, 'bg-blue-300'); // Kembalikan warna
+                    j--;
+                }
+                array[j + 1] = temp;
+                updateBarHeight(j + 1, temp);
+                updateBarColor(i, 'bg-blue-300'); // Kembalikan warna
+                
+                if (j + 1 !== i) {
+                    await sleep(`Menaruh nilai <strong>${temp}</strong> ke posisinya yang benar.`);
+                }
+            }
 
-    stepIndex++;
-}
+            // Warnai hijau sebagai tanda satu "Run" sudah urut
+            for (let k = left; k <= right; k++) {
+                updateBarColor(k, 'bg-emerald-400');
+            }
+            await sleep(`Kelompok kecil dari indeks ${left} sampai ${right} selesai dirapikan!`);
+        }
 
-function runAnimation() {
-    if (!isRunning || stepIndex >= steps.length) {
-        isRunning = false;
-        return;
-    }
-    executeStep();
-    animationTimeout = setTimeout(runAnimation, speed);
-}
+        // 2. Merge (Menggabungkan dua bagian yang sudah urut)
+        async function merge(l, m, r) {
+            await sleep(`<strong>Langkah 2 (Merge Sort):</strong> Menggabungkan kelompok kiri (indeks ${l}-${m}) dan kanan (indeks ${m+1}-${r}).`);
+            let len1 = m - l + 1;
+            let len2 = r - m;
+            let leftArr = new Array(len1);
+            let rightArr = new Array(len2);
 
-// Event Listeners
-document.getElementById('btn-generate').addEventListener('click', () => {
-    isRunning = false;
-    clearTimeout(animationTimeout);
-    generateArray();
-});
+            for (let x = 0; x < len1; x++) leftArr[x] = array[l + x];
+            for (let x = 0; x < len2; x++) rightArr[x] = array[m + 1 + x];
 
-document.getElementById('btn-start').addEventListener('click', () => {
-    if (isRunning) return;
-    if (steps.length === 0) generateTimSortSteps();
-    isRunning = true;
-    runAnimation();
-});
+            let i = 0, j = 0, k = l;
 
-document.getElementById('btn-step').addEventListener('click', () => {
-    isRunning = false;
-    clearTimeout(animationTimeout);
-    if (steps.length === 0) generateTimSortSteps();
-    executeStep();
-});
+            while (i < len1 && j < len2) {
+                if(abortController.signal.aborted) return;
 
-document.getElementById('btn-reset').addEventListener('click', () => {
-    isRunning = false;
-    clearTimeout(animationTimeout);
-    stepIndex = 0;
-    if (steps.length > 0) {
-        renderBars(steps[0].arr, []);
-    }
-    document.getElementById('runs-indicator').innerHTML = '';
-    updateStatus('Reset. Klik "Mulai" untuk menjalankan ulang.');
-});
+                // Warnai ungu tanda sedang proses penggabungan
+                updateBarColor(l + i, 'bg-purple-500');
+                updateBarColor(m + 1 + j, 'bg-purple-500');
+                await sleep(`Membandingkan <strong>${leftArr[i]}</strong> (kiri) dan <strong>${rightArr[j]}</strong> (kanan). Masukkan yang lebih kecil.`);
 
-document.getElementById('speed-slider').addEventListener('input', (e) => {
-    speed = 1050 - parseInt(e.target.value);
-    document.getElementById('speed-label').textContent = `${e.target.value}ms`;
-});
+                if (leftArr[i] <= rightArr[j]) {
+                    array[k] = leftArr[i];
+                    i++;
+                } else {
+                    array[k] = rightArr[j];
+                    j++;
+                }
+                updateBarHeight(k, array[k]);
+                updateBarColor(k, 'bg-emerald-400'); // Kembali ke warna urut sementara
+                k++;
+            }
 
-// Init
-generateArray();
-lucide.createIcons();
-</script>
- <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9f75174ee2e6fd1b',t:'MTc3ODA0MDE2NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+            if (i < len1) await sleep(`Memasukkan sisa elemen dari kelompok kiri.`);
+            while (i < len1) {
+                if(abortController.signal.aborted) return;
+                array[k] = leftArr[i];
+                updateBarHeight(k, array[k]);
+                updateBarColor(k, 'bg-emerald-400');
+                i++; k++;
+                await sleep();
+            }
+
+            if (j < len2) await sleep(`Memasukkan sisa elemen dari kelompok kanan.`);
+            while (j < len2) {
+                if(abortController.signal.aborted) return;
+                array[k] = rightArr[j];
+                updateBarHeight(k, array[k]);
+                updateBarColor(k, 'bg-emerald-400');
+                j++; k++;
+                await sleep();
+            }
+            await sleep(`Proses penggabungan kedua kelompok selesai!`);
+        }
+
+        // 3. Fungsi Utama TimSort
+        async function timSort() {
+            let n = array.length;
+            updateStatus("Memulai TimSort! Tahap pertama: Membagi data menjadi kelompok kecil-kecil (Run).");
+
+            // Langkah 1: Urutkan sub-array individu berukuran RUN_SIZE
+            for (let i = 0; i < n; i += RUN_SIZE) {
+                if(abortController.signal.aborted) return;
+                // Pastikan tidak melebihi batas array
+                let rightEnd = Math.min(i + RUN_SIZE - 1, n - 1);
+                await insertionSort(i, rightEnd);
+            }
+
+            updateStatus("Semua kelompok kecil selesai dirapikan. Tahap kedua: Menggabungkan semuanya!");
+            if(isManualMode) await sleep("Semua kelompok kecil selesai dirapikan. Saatnya menggabungkan semuanya!");
+
+            // Langkah 2: Mulai gabungkan Run yang sudah urut
+            for (let size = RUN_SIZE; size < n; size = 2 * size) {
+                for (let left = 0; left < n; left += 2 * size) {
+                    if(abortController.signal.aborted) return;
+                    
+                    let mid = left + size - 1;
+                    let right = Math.min((left + 2 * size - 1), (n - 1));
+
+                    if (mid < right) {
+                        await merge(left, mid, right);
+                    }
+                }
+            }
+
+            // Selesai! Warnai semuanya dengan warna biru pekat (Urut Sempurna)
+            if(!abortController.signal.aborted) {
+                updateStatus("🎉 Hore! Seluruh data sudah berhasil diurutkan dengan sempurna.");
+                for (let i = 0; i < n; i++) {
+                    updateBarColor(i, 'bg-blue-600');
+                    await sleep(); // Efek wave saat selesai
+                }
+                setSortingUI(false, false);
+            }
+        }
+
+        // === EVENT LISTENER ===
+        
+        btnGenerate.addEventListener('click', generateArray);
+
+        // Fungsi bantu mengatur UI saat sorting
+        function setSortingUI(started, manual) {
+            isSorting = started;
+            isManualMode = manual;
+            
+            btnSortAuto.disabled = started;
+            btnSortManual.disabled = started;
+            
+            if (started) {
+                btnSortAuto.classList.add('opacity-50', 'cursor-not-allowed');
+                btnSortManual.classList.add('opacity-50', 'cursor-not-allowed');
+                if (manual) {
+                    btnNextStep.classList.remove('hidden');
+                }
+            } else {
+                btnSortAuto.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnSortManual.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnNextStep.classList.add('hidden');
+                btnNextStep.disabled = true;
+            }
+        }
+
+        // Event listener saat tombol Lanjut diklik
+        btnNextStep.addEventListener('click', () => {
+            if (manualResolve) {
+                btnNextStep.disabled = true;
+                btnNextStep.classList.add('opacity-50', 'cursor-not-allowed');
+                let tempResolve = manualResolve;
+                manualResolve = null;
+                tempResolve();
+            }
+        });
+        
+        btnSortAuto.addEventListener('click', async () => {
+            if (isSorting) return;
+            setSortingUI(true, false);
+            await timSort();
+        });
+
+        btnSortManual.addEventListener('click', async () => {
+            if (isSorting) return;
+            setSortingUI(true, true);
+            await timSort();
+        });
+
+        // Inisialisasi tampilan pertama kali
+        generateArray();
+
+    </script>
+</body>
 </html>
