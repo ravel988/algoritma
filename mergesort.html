@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belajar Merge Sort Interaktif</title>
+    <!-- Menggunakan Tailwind CSS untuk styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Animasi transisi tinggi bar */
+        .array-bar {
+            transition: height 0.2s ease-in-out, background-color 0.2s ease-in-out;
+            border-radius: 6px 6px 0 0;
+            width: 100%;
+            margin: 0 4px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding-bottom: 4px;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto space-y-6">
+        
+        <!-- Judul Header -->
+        <header class="text-center space-y-2">
+            <h1 class="text-4xl font-extrabold text-indigo-600">Visualisasi Merge Sort</h1>
+            <p class="text-slate-500 text-lg">Belajar algoritma pengurutan langkah demi langkah!</p>
+        </header>
+
+        <!-- Area Visualisasi -->
+        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                <h2 class="text-2xl font-bold text-slate-700">🎮 Area Interaktif</h2>
+                
+                <!-- Kontrol -->
+                <div class="flex flex-wrap items-center justify-center gap-4">
+                    
+                    <!-- Toggle Langkah demi Langkah -->
+                    <div class="flex items-center gap-2 bg-amber-50 p-2 px-3 rounded-lg border border-amber-200">
+                        <input type="checkbox" id="stepModeCheckbox" class="w-5 h-5 accent-amber-500 cursor-pointer">
+                        <label for="stepModeCheckbox" class="text-sm font-bold text-amber-800 cursor-pointer">Mode Langkah demi Langkah</label>
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label for="speedSlider" class="text-xs font-semibold text-slate-500 mb-1">Kecepatan (Otomatis):</label>
+                        <input type="range" id="speedSlider" min="10" max="800" value="300" class="w-24 cursor-pointer" style="direction: rtl;">
+                    </div>
+                    
+                    <button id="btnGenerate" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-lg transition-colors">
+                        Acak Data
+                    </button>
+                    <button id="btnSort" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow-md transition-colors">
+                        Mulai Mengurutkan!
+                    </button>
+                    
+                    <!-- Tombol Next Step (Tersembunyi secara default) -->
+                    <button id="btnNextStep" class="hidden px-5 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-lg shadow-md transition-all transform hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none">
+                        Langkah Berikutnya ⏭️
+                    </button>
+                </div>
+            </div>
+
+            <!-- Keterangan Warna -->
+            <div class="flex flex-wrap gap-4 mb-4 text-sm font-medium text-slate-600 justify-center">
+                <div class="flex items-center gap-2"><div class="w-4 h-4 bg-indigo-300 rounded"></div> Belum Urut</div>
+                <div class="flex items-center gap-2"><div class="w-4 h-4 bg-yellow-400 rounded"></div> Sedang Membandingkan</div>
+                <div class="flex items-center gap-2"><div class="w-4 h-4 bg-emerald-500 rounded"></div> Posisi Sementara / Selesai</div>
+            </div>
+
+            <!-- Container Bar -->
+            <div id="barContainer" class="flex items-end justify-center h-64 md:h-80 w-full bg-slate-100 rounded-lg p-2 border border-slate-200 overflow-hidden">
+                <!-- Bar akan di-generate oleh JavaScript di sini -->
+            </div>
+
+            <!-- KOTAK PENJELASAN LANGKAH (Baru) -->
+            <div id="explanationBox" class="mt-6 bg-indigo-50 border-2 border-indigo-200 p-4 rounded-xl text-center text-lg text-indigo-800 font-medium transition-all shadow-sm">
+                👋 Siap untuk mulai! Centang "Mode Langkah demi Langkah" jika ingin belajar pelan-pelan, lalu klik "Mulai Mengurutkan!".
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Logika JavaScript -->
+    <script>
+        // --- Deklarasi Variabel Global ---
+        let array = [];
+        const numBars = 15; // Jumlah data dikurangi jadi 15 agar lebih mudah dipahami langkahnya
+        
+        const container = document.getElementById("barContainer");
+        const btnGenerate = document.getElementById("btnGenerate");
+        const btnSort = document.getElementById("btnSort");
+        const btnNextStep = document.getElementById("btnNextStep");
+        const speedSlider = document.getElementById("speedSlider");
+        const stepModeCheckbox = document.getElementById("stepModeCheckbox");
+        const explanationBox = document.getElementById("explanationBox");
+        
+        let delay = speedSlider.value; // Waktu jeda untuk mode otomatis
+        let resolveStep = null; // Menyimpan status pause untuk tombol Next Step
+
+        // --- Event Listeners ---
+        speedSlider.addEventListener("input", function() {
+            delay = this.value;
+        });
+
+        btnGenerate.addEventListener("click", initArray);
+        
+        btnSort.addEventListener("click", async function() {
+            disableButtons(true);
+            updateExplanation("Memulai Merge Sort! Ingat: Kita akan terus membagi data sampai tersisa 1, lalu menggabungkannya kembali sambil diurutkan.");
+            await pause(); // Jeda sejenak sebelum mulai
+
+            await mergeSort(array, 0, array.length - 1);
+            
+            updateExplanation("🎉 Selesai! Semua data telah berhasil diurutkan dengan sempurna.");
+            await finishAnimation();
+            
+            disableButtons(false);
+        });
+
+        // Event listener untuk tombol Langkah Berikutnya
+        btnNextStep.addEventListener("click", () => {
+            if (resolveStep) {
+                // Matikan tombol sementara agar tidak diklik dua kali
+                btnNextStep.disabled = true;
+                btnNextStep.classList.remove("animate-pulse");
+                
+                // Lanjutkan proses algoritma
+                let tempResolve = resolveStep;
+                resolveStep = null;
+                tempResolve(); 
+            }
+        });
+
+        // --- Fungsi-fungsi Bantuan UI ---
+
+        function initArray() {
+            array = [];
+            container.innerHTML = ""; 
+            for (let i = 0; i < numBars; i++) {
+                // Tinggi bar acak
+                let height = Math.floor(Math.random() * 85) + 10;
+                array.push(height);
+                
+                const bar = document.createElement("div");
+                bar.classList.add("array-bar", "bg-indigo-300");
+                bar.style.height = `${height}%`;
+                bar.id = `bar-${i}`; 
+                // Menampilkan angka di dalam bar agar lebih mudah dipahami
+                bar.innerText = height; 
+                container.appendChild(bar);
+            }
+            updateExplanation("Data baru telah diacak. Siap untuk diurutkan!");
+        }
+
+        // Fungsi mengubah teks penjelasan di layar
+        function updateExplanation(text) {
+            explanationBox.innerHTML = text;
+        }
+
+        // Fungsi sakti untuk mengatur jeda (Bisa otomatis, bisa tunggu klik tombol)
+        async function pause() {
+            if (stepModeCheckbox.checked) {
+                // JIKA MODE MANUAL: Munculkan tombol Next dan tunggu diklik
+                btnNextStep.disabled = false;
+                btnNextStep.classList.add("animate-pulse");
+                
+                return new Promise(resolve => {
+                    resolveStep = resolve; // Menyimpan fungsi resolve untuk dipanggil tombol Next
+                });
+            } else {
+                // JIKA MODE OTOMATIS: Tunggu sesuai kecepatan slider
+                return new Promise(resolve => setTimeout(resolve, delay));
+            }
+        }
+
+        function changeColor(index, colorClass) {
+            const bar = document.getElementById(`bar-${index}`);
+            if (bar) {
+                bar.classList.remove("bg-indigo-300", "bg-yellow-400", "bg-emerald-500", "bg-pink-400");
+                bar.classList.add(colorClass);
+            }
+        }
+
+        function changeHeight(index, height) {
+            const bar = document.getElementById(`bar-${index}`);
+            if (bar) {
+                bar.style.height = `${height}%`;
+                bar.innerText = height; // Update angka juga
+            }
+        }
+
+        function disableButtons(disabled) {
+            btnGenerate.disabled = disabled;
+            btnSort.disabled = disabled;
+            speedSlider.disabled = disabled;
+            stepModeCheckbox.disabled = disabled; // Cegah ganti mode di tengah jalan
+            
+            if (disabled) {
+                btnGenerate.classList.add("opacity-50", "cursor-not-allowed");
+                btnSort.classList.add("opacity-50", "cursor-not-allowed");
+                
+                // Tampilkan tombol Next hanya jika mode langkah aktif
+                if(stepModeCheckbox.checked) {
+                    btnNextStep.classList.remove("hidden");
+                    btnSort.classList.add("hidden"); // Sembunyikan tombol mulai
+                }
+            } else {
+                btnGenerate.classList.remove("opacity-50", "cursor-not-allowed");
+                btnSort.classList.remove("opacity-50", "cursor-not-allowed");
+                btnNextStep.classList.add("hidden");
+                btnSort.classList.remove("hidden");
+            }
+        }
+
+        /* =========================================
+           ALGORITMA MERGE SORT (Dilengkapi Penjelasan)
+           ========================================= */
+        
+        async function mergeSort(arr, left, right) {
+            if (left >= right) {
+                return;
+            }
+
+            let mid = Math.floor(left + (right - left) / 2);
+
+            // Penjelasan Fase Membagi
+            updateExplanation(`✂️ <strong>FASE MEMBAGI:</strong> Membagi tumpukan dari posisi ke-${left + 1} hingga ke-${right + 1} menjadi dua bagian (Kiri dan Kanan).`);
+            for(let i=left; i<=right; i++) changeColor(i, "bg-pink-400"); // Beri warna pink saat dibagi
+            await pause();
+            for(let i=left; i<=right; i++) changeColor(i, "bg-indigo-300"); // Kembalikan warna
+
+            // Bagi Kiri
+            await mergeSort(arr, left, mid);
+            // Bagi Kanan
+            await mergeSort(arr, mid + 1, right);
+
+            // Gabung
+            await merge(arr, left, mid, right);
+        }
+
+        async function merge(arr, left, mid, right) {
+            let n1 = mid - left + 1;
+            let n2 = right - mid;
+
+            let LeftArray = new Array(n1);
+            let RightArray = new Array(n2);
+
+            for (let i = 0; i < n1; i++) LeftArray[i] = arr[left + i];
+            for (let j = 0; j < n2; j++) RightArray[j] = arr[mid + 1 + j];
+
+            updateExplanation(`🧩 <strong>FASE MENGGABUNG:</strong> Bersiap menggabungkan bagian kiri (posisi ${left+1} sampai ${mid+1}) dan bagian kanan (posisi ${mid+2} sampai ${right+1}) agar menjadi urut.`);
+            await pause();
+
+            let i = 0; 
+            let j = 0; 
+            let k = left; 
+
+            while (i < n1 && j < n2) {
+                // Menyorot dua elemen yang sedang dibandingkan
+                changeColor(left + i, "bg-yellow-400");
+                changeColor(mid + 1 + j, "bg-yellow-400");
+                
+                updateExplanation(`👀 <strong>MEMBANDINGKAN:</strong> Membandingkan nilai <strong>${LeftArray[i]}</strong> (kiri) dengan <strong>${RightArray[j]}</strong> (kanan). Mana yang lebih kecil?`);
+                await pause();
+
+                if (LeftArray[i] <= RightArray[j]) {
+                    updateExplanation(`👉 Nilai <strong>${LeftArray[i]}</strong> lebih kecil (atau sama). Kita letakkan di urutan saat ini (posisi ke-${k+1}).`);
+                    arr[k] = LeftArray[i];
+                    i++;
+                } else {
+                    updateExplanation(`👉 Nilai <strong>${RightArray[j]}</strong> lebih kecil. Kita letakkan di urutan saat ini (posisi ke-${k+1}).`);
+                    arr[k] = RightArray[j];
+                    j++;
+                }
+                
+                await pause();
+                
+                changeHeight(k, arr[k]);
+                changeColor(k, "bg-emerald-500"); // Masuk posisi
+                k++;
+            }
+
+            // Jika ada sisa di sebelah kiri
+            while (i < n1) {
+                updateExplanation(`🧹 <strong>SISA DATA KIRI:</strong> Tumpukan kanan sudah habis. Memasukkan sisa nilai <strong>${LeftArray[i]}</strong> ke urutan selanjutnya.`);
+                changeColor(k, "bg-yellow-400");
+                await pause();
+                
+                arr[k] = LeftArray[i];
+                changeHeight(k, arr[k]);
+                changeColor(k, "bg-emerald-500");
+                i++;
+                k++;
+            }
+
+            // Jika ada sisa di sebelah kanan
+            while (j < n2) {
+                updateExplanation(`🧹 <strong>SISA DATA KANAN:</strong> Tumpukan kiri sudah habis. Memasukkan sisa nilai <strong>${RightArray[j]}</strong> ke urutan selanjutnya.`);
+                changeColor(k, "bg-yellow-400");
+                await pause();
+                
+                arr[k] = RightArray[j];
+                changeHeight(k, arr[k]);
+                changeColor(k, "bg-emerald-500");
+                j++;
+                k++;
+            }
+            
+            updateExplanation(`✅ <strong>GABUNG SELESAI:</strong> Bagian dari posisi ke-${left+1} sampai ke-${right+1} sekarang sudah berhasil digabung dan diurutkan!`);
+            await pause();
+            
+            // Kembalikan warna ke biru muda (belum final urut se-layar penuh)
+            if (!(left === 0 && right === array.length - 1)) {
+                 for(let idx = left; idx <= right; idx++){
+                     changeColor(idx, "bg-indigo-300");
+                 }
+            }
+        }
+
+        async function finishAnimation() {
+            for (let i = 0; i < numBars; i++) {
+                changeColor(i, "bg-emerald-500");
+                // Animasi hijau cepat tanpa perlu tombol next
+                await new Promise(resolve => setTimeout(resolve, 30)); 
+            }
+        }
+
+        // Mulai aplikasi
+        window.onload = initArray;
+    </script>
+</body>
+</html>
