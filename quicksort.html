@@ -3,226 +3,498 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Belajar Quick Sort Interaktif</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Visualisasi Quick Sort</title>
     <style>
-        .bar {
-            transition: height 0.2s ease, background-color 0.2s ease;
-            border-radius: 4px 4px 0 0;
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
-        .pivot { background-color: #ef4444 !important; } /* Red */
-        .comparing { background-color: #3b82f6 !important; } /* Blue */
-        .sorted { background-color: #10b981 !important; } /* Green */
-        .active-range { background-color: #f59e0b !important; } /* Amber */
-        .default-bar { background-color: #94a3b8; } /* Slate */
+        body {
+            background-color: #f0f4f8;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 900px;
+            overflow: hidden;
+        }
+        /* Header Section */
+        .header {
+            background-color: #2f65f6; /* Warna biru sesuai gambar */
+            color: white;
+            padding: 25px 30px;
+        }
+        .header h1 {
+            margin: 0 0 10px 0;
+            font-size: 24px;
+        }
+        .header p {
+            margin: 0 0 20px 0;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #e0e7ff;
+        }
+        .complexity-box {
+            background-color: #1d4ed8;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        /* Controls Section */
+        .controls-wrapper {
+            padding: 20px 30px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .input-group {
+            display: flex;
+            align-items: flex-end;
+            gap: 15px;
+        }
+        .input-container {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        .input-container label {
+            font-size: 12px;
+            color: #4b5563;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .input-container input[type="text"] {
+            padding: 10px 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .input-container input[type="text"]:focus {
+            border-color: #2f65f6;
+        }
+        .input-container input[type="text"]:disabled {
+            background-color: #f3f4f6;
+            cursor: not-allowed;
+        }
+        
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        button:hover { opacity: 0.9; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        .btn-gray { background-color: #e5e7eb; color: #374151; }
+        .btn-blue { background-color: #8bb4f6; color: white; }
+        .btn-blue.active { background-color: #2f65f6; }
+        .btn-purple { background-color: #d8b4fe; color: white; }
+        .btn-outline { background-color: transparent; border: 1px solid #d1d5db; color: #374151; }
+        
+        .action-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .speed-control {
+            display: flex;
+            flex-direction: column;
+            width: 150px;
+        }
+        .speed-control label {
+            font-size: 12px;
+            color: #4b5563;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .speed-control input[type="range"] {
+            width: 100%;
+        }
+
+        /* Status & Visualization */
+        .status-container {
+            padding: 20px 30px 10px 30px;
+            text-align: center;
+        }
+        .status-text {
+            color: #2f65f6;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .sub-status-text {
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .array-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 12px;
+            padding: 30px;
+            min-height: 150px;
+            background-color: #f8fafc;
+        }
+        .array-item-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .array-index {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-bottom: 5px;
+        }
+        .array-box {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        /* Colors for states */
+        .box-default { background-color: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+        .box-pivot { background-color: #fef08a; border-color: #eab308; color: #854d0e; }
+        .box-compare { background-color: #bfdbfe; border-color: #3b82f6; color: #1e3a8a; }
+        .box-swap { background-color: #fecaca; border-color: #ef4444; color: #991b1b; }
+        .box-sorted { background-color: #bbf7d0; border-color: #22c55e; color: #166534; }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 13px;
+            color: #4b5563;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .color-box {
+            width: 16px;
+            height: 16px;
+            border: 2px solid;
+            border-radius: 3px;
+        }
+        .cb-default { background-color: #f1f5f9; border-color: #cbd5e1; }
+        .cb-pivot { background-color: #fef08a; border-color: #eab308; }
+        .cb-compare { background-color: #bfdbfe; border-color: #3b82f6; }
+        .cb-swap { background-color: #fecaca; border-color: #ef4444; }
+        .cb-sorted { background-color: #bbf7d0; border-color: #22c55e; }
+
     </style>
 </head>
-<body class="bg-slate-50 min-h-screen font-sans">
+<body>
 
-    <div class="max-w-5xl mx-auto p-4 md:p-8">
-        <!-- Header -->
-        <header class="text-center mb-8">
-            <h1 class="text-4xl font-bold text-slate-800 mb-2">Visualisasi Quick Sort</h1>
-            <p class="text-slate-600">Pahami algoritma pengurutan <i>Divide and Conquer</i> secara visual.</p>
-        </header>
-
-        <!-- Main Visualization Card -->
-        <div class="bg-white rounded-2xl shadow-xl p-6 mb-8">
-            <!-- Visualization Area -->
-            <div id="visualizer-container" class="h-64 flex items-end justify-center gap-1 mb-8 border-b border-slate-100 pb-2">
-                <!-- Bars will be injected here by JS -->
-            </div>
-
-            <!-- Controls -->
-            <div class="flex flex-wrap justify-center gap-4 mb-6">
-                <button id="btn-randomize" class="px-6 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-lg transition">
-                    Acak Data
-                </button>
-                <button id="btn-start" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition shadow-md">
-                    Mulai Sortir
-                </button>
-                <button id="btn-reset" class="px-6 py-2 bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 font-semibold rounded-lg transition">
-                    Reset
-                </button>
-            </div>
-
-            <!-- Speed Control -->
-            <div class="flex flex-col items-center gap-2">
-                <label for="speed" class="text-sm font-medium text-slate-500">Kecepatan Animasi</label>
-                <input type="range" id="speed" min="10" max="500" value="100" class="w-48 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
-            </div>
-        </div>
-
-        <!-- Info Panels -->
-        <div class="flex justify-center">
-            <!-- Current Action Explanation -->
-            <div class="bg-white rounded-xl shadow-md p-6 border-t-4 border-indigo-500 w-full max-w-2xl">
-                <h3 class="text-xl font-bold text-slate-800 mb-4">Status Algoritma</h3>
-                <div id="status-box" class="text-slate-700 space-y-3">
-                    <p id="current-step-desc" class="italic text-indigo-600 font-medium text-lg">Siap untuk memulai...</p>
-                    <div class="flex flex-wrap gap-6 mt-4">
-                        <div class="flex items-center gap-3">
-                            <div class="w-4 h-4 bg-red-500 rounded"></div>
-                            <span class="text-sm">Pivot</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <div class="w-4 h-4 bg-blue-500 rounded"></div>
-                            <span class="text-sm">Membandingkan</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <div class="w-4 h-4 bg-green-500 rounded"></div>
-                            <span class="text-sm">Terurut</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<div class="card">
+    <div class="header">
+        <h1>Visualisasi Quick Sort</h1>
+        <p>Quick Sort adalah algoritma pengurutan <i>Divide and Conquer</i>. Algoritma ini memilih sebuah elemen sebagai "pivot" dan mempartisi array sedemikian rupa sehingga elemen yang lebih kecil dari pivot berada di sebelah kiri, dan yang lebih besar berada di sebelah kanan. Proses ini kemudian diulangi secara rekursif.</p>
+        <div class="complexity-box">
+            Kompleksitas Waktu: O(n log n) (Rata-rata) &nbsp;|&nbsp; Kompleksitas Ruang: O(log n)
         </div>
     </div>
 
-    <script>
-        const container = document.getElementById('visualizer-container');
-        const statusDesc = document.getElementById('current-step-desc');
-        const btnStart = document.getElementById('btn-start');
-        const btnRandomize = document.getElementById('btn-randomize');
-        const btnReset = document.getElementById('btn-reset');
-        const speedInput = document.getElementById('speed');
+    <div class="controls-wrapper">
+        <div class="input-group">
+            <div class="input-container">
+                <label>Data Array (pisahkan dengan koma)</label>
+                <input type="text" id="array-input" value="80, 11, 45, 16, 53, 68, 93, 78, 93, 70">
+            </div>
+            <button class="btn-gray" id="btn-random">Acak Data</button>
+        </div>
 
-        let array = [];
-        let arraySize = 30;
-        let sortingInProgress = false;
+        <div class="action-row">
+            <div class="speed-control">
+                <label>Kecepatan</label>
+                <input type="range" id="speed-slider" min="100" max="1000" value="600">
+            </div>
+            <button class="btn-blue" id="btn-auto">Mulai Otomatis</button>
+            <button class="btn-purple" id="btn-step">Lanjut Langkah ➔</button>
+            <button class="btn-outline" id="btn-reset">Reset Visual</button>
+        </div>
+    </div>
 
-        // Create Random Array
-        function generateArray() {
-            if (sortingInProgress) return;
-            container.innerHTML = '';
-            array = [];
-            for (let i = 0; i < arraySize; i++) {
-                const val = Math.floor(Math.random() * 90) + 10;
-                array.push(val);
-                
-                const bar = document.createElement('div');
-                bar.classList.add('bar', 'default-bar');
-                bar.style.height = `${val * 2.5}px`;
-                bar.style.width = `${100 / arraySize}%`;
-                bar.id = `bar-${i}`;
-                container.appendChild(bar);
-            }
-            statusDesc.innerText = "Data diacak. Siap memulai pengurutan.";
-        }
+    <div class="status-container">
+        <div class="status-text" id="status-main">Siap untuk memulai visualisasi.</div>
+        <div class="sub-status-text" id="status-sub">Pilih "Mulai Otomatis" atau "Lanjut Langkah" untuk memproses.</div>
+    </div>
 
-        // Utility: Sleep for animation
-        function sleep(ms) {
-            return new Promise(resolve => setTimeout(resolve, 510 - speedInput.value));
-        }
+    <div class="array-container" id="array-container">
+        </div>
 
-        // Color helper
-        function updateBarColor(index, colorClass) {
-            const bar = document.getElementById(`bar-${index}`);
-            if (bar) {
-                bar.className = 'bar ' + colorClass;
-            }
-        }
+    <div class="legend">
+        <div class="legend-item"><div class="color-box cb-default"></div> Belum diproses</div>
+        <div class="legend-item"><div class="color-box cb-pivot"></div> Pivot</div>
+        <div class="legend-item"><div class="color-box cb-compare"></div> Sedang dicek</div>
+        <div class="legend-item"><div class="color-box cb-swap"></div> Ditukar</div>
+        <div class="legend-item"><div class="color-box cb-sorted"></div> Selesai</div>
+    </div>
+</div>
 
-        // SWAP logic with UI update
-        async function swap(i, j) {
-            let temp = array[i];
-            array[i] = array[j];
-            array[j] = temp;
+<script>
+    // Konfigurasi State
+    let arr = [];
+    let boxElements = [];
+    let isSorting = false;
+    let mode = 'idle'; // 'idle', 'auto', 'manual'
+    let resolveManualStep = null;
+    let abortSignal = false;
 
-            const barI = document.getElementById(`bar-${i}`);
-            const barJ = document.getElementById(`bar-${j}`);
+    // DOM Elements
+    const arrayInput = document.getElementById('array-input');
+    const container = document.getElementById('array-container');
+    const statusMain = document.getElementById('status-main');
+    const statusSub = document.getElementById('status-sub');
+    
+    // Buttons
+    const btnRandom = document.getElementById('btn-random');
+    const btnAuto = document.getElementById('btn-auto');
+    const btnStep = document.getElementById('btn-step');
+    const btnReset = document.getElementById('btn-reset');
+    const speedSlider = document.getElementById('speed-slider');
+
+    // Inisialisasi Pertama
+    parseInputAndRender();
+
+    // Event Listeners
+    arrayInput.addEventListener('change', () => {
+        if(!isSorting) parseInputAndRender();
+    });
+
+    btnRandom.addEventListener('click', () => {
+        if(isSorting) return;
+        const newArr = Array.from({length: 10}, () => Math.floor(Math.random() * 90) + 10);
+        arrayInput.value = newArr.join(', ');
+        parseInputAndRender();
+    });
+
+    btnReset.addEventListener('click', () => {
+        abortSignal = true; // Hentikan proses yang sedang berjalan
+        if(resolveManualStep) resolveManualStep(); // Lepaskan promise jika sedang pause
+        
+        setTimeout(() => {
+            isSorting = false;
+            mode = 'idle';
+            abortSignal = false;
+            btnAuto.innerText = "Mulai Otomatis";
+            btnAuto.classList.remove('active');
+            arrayInput.disabled = false;
+            btnRandom.disabled = false;
+            parseInputAndRender();
+            setStatus("Visualisasi di-reset.", "Pilih 'Mulai Otomatis' atau 'Lanjut Langkah' untuk memproses.");
+        }, 100);
+    });
+
+    btnAuto.addEventListener('click', () => {
+        if(mode === 'auto') {
+            // Jika sedang auto, maka di-pause menjadi manual
+            mode = 'manual';
+            btnAuto.innerText = "Lanjutkan Otomatis";
+            btnAuto.classList.remove('active');
+            setStatus("Mode Manual Aktif", "Klik 'Lanjut Langkah' untuk melangkah secara manual.");
+        } else {
+            // Mulai / Lanjut otomatis
+            mode = 'auto';
+            btnAuto.innerText = "Jeda (Pause)";
+            btnAuto.classList.add('active');
             
-            barI.style.height = `${array[i] * 2.5}px`;
-            barJ.style.height = `${array[j] * 2.5}px`;
-            await sleep();
+            if(!isSorting) {
+                startSort();
+            } else if(resolveManualStep) {
+                resolveManualStep();
+                resolveManualStep = null;
+            }
         }
+    });
 
-        // PARTITION logic
-        async function partition(low, high) {
-            let pivotValue = array[high];
-            updateBarColor(high, 'pivot');
-            statusDesc.innerText = `Memilih pivot: ${pivotValue} di indeks ${high}`;
+    btnStep.addEventListener('click', () => {
+        mode = 'manual';
+        btnAuto.innerText = "Lanjutkan Otomatis";
+        btnAuto.classList.remove('active');
+        
+        if(!isSorting) {
+            startSort();
+        } else if(resolveManualStep) {
+            resolveManualStep();
+            resolveManualStep = null;
+        }
+    });
+
+    // Fungsi Pembantu
+    function parseInputAndRender() {
+        const val = arrayInput.value;
+        arr = val.split(',').map(item => parseInt(item.trim())).filter(n => !isNaN(n));
+        renderArray();
+    }
+
+    function renderArray() {
+        container.innerHTML = '';
+        boxElements = [];
+        arr.forEach((num, index) => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'array-item-wrapper';
             
-            let i = low - 1;
+            const label = document.createElement('div');
+            label.className = 'array-index';
+            label.innerText = `[${index}]`;
+            
+            const box = document.createElement('div');
+            box.className = 'array-box box-default';
+            box.innerText = num;
+            
+            wrapper.appendChild(label);
+            wrapper.appendChild(box);
+            container.appendChild(wrapper);
+            boxElements.push(box);
+        });
+    }
 
-            for (let j = low; j < high; j++) {
-                updateBarColor(j, 'comparing');
-                statusDesc.innerText = `Membandingkan ${array[j]} dengan pivot ${pivotValue}`;
-                await sleep();
+    function setBoxClass(index, className) {
+        if(boxElements[index]) {
+            boxElements[index].className = `array-box ${className}`;
+        }
+    }
 
-                if (array[j] < pivotValue) {
-                    i++;
-                    statusDesc.innerText = `${array[j]} < ${pivotValue}, tukar ke kiri.`;
-                    await swap(i, j);
-                } else {
-                    statusDesc.innerText = `${array[j]} >= ${pivotValue}, biarkan tetap di kanan.`;
+    function setStatus(main, sub) {
+        statusMain.innerText = main;
+        if(sub) statusSub.innerText = sub;
+    }
+
+    async function wait() {
+        if(abortSignal) throw new Error("Aborted");
+        
+        if(mode === 'auto') {
+            const speed = 1100 - speedSlider.value; // Inversi nilai: slider besar = delay kecil
+            await new Promise(resolve => setTimeout(resolve, speed));
+        } else if(mode === 'manual') {
+            await new Promise(resolve => resolveManualStep = resolve);
+        }
+        
+        if(abortSignal) throw new Error("Aborted");
+    }
+
+    // Logika Algoritma Quick Sort
+    async function startSort() {
+        isSorting = true;
+        arrayInput.disabled = true;
+        btnRandom.disabled = true;
+        
+        try {
+            await quickSort(0, arr.length - 1);
+            if(!abortSignal) {
+                setStatus("Pengurutan Selesai!", "Semua elemen telah berada pada posisi yang benar.");
+                mode = 'idle';
+                isSorting = false;
+                btnAuto.innerText = "Mulai Otomatis";
+                btnAuto.classList.remove('active');
+                arrayInput.disabled = false;
+                btnRandom.disabled = false;
+            }
+        } catch(e) {
+            // Sort dibatalkan via tombol reset
+        }
+    }
+
+    async function quickSort(low, high) {
+        if (low < high) {
+            let pi = await partition(low, high);
+            await quickSort(low, pi - 1);
+            await quickSort(pi + 1, high);
+        } else if (low === high) {
+            setBoxClass(low, 'box-sorted');
+            setStatus(`Elemen ${arr[low]} sudah pada posisi yang benar.`, "");
+            await wait();
+        }
+    }
+
+    async function partition(low, high) {
+        let pivot = arr[high];
+        setBoxClass(high, 'box-pivot');
+        setStatus(`Memilih Pivot: ${pivot}`, `Pivot berada di indeks [${high}]. Mari cari posisi yang tepat untuknya.`);
+        await wait();
+
+        let i = low - 1;
+
+        for (let j = low; j <= high - 1; j++) {
+            setBoxClass(j, 'box-compare');
+            if(i >= 0 && i !== j && boxElements[i].className.indexOf('box-pivot') === -1) {
+                setBoxClass(i, 'box-compare');
+            }
+
+            setStatus(`Membandingkan: ${arr[j]} dengan Pivot (${pivot})`, arr[j] < pivot ? `${arr[j]} lebih kecil dari ${pivot}. Pindahkan batas.` : `${arr[j]} lebih besar/sama dengan ${pivot}. Lanjut.`);
+            await wait();
+
+            if (arr[j] < pivot) {
+                i++;
+                if (i !== j) {
+                    setBoxClass(i, 'box-swap');
+                    setBoxClass(j, 'box-swap');
+                    setStatus(`Menukar Elemen`, `Tukar ${arr[i]} (indeks [${i}]) dengan ${arr[j]} (indeks [${j}])`);
+                    await wait();
+
+                    // Swap nilai di array
+                    let temp = arr[i];
+                    arr[i] = arr[j];
+                    arr[j] = temp;
+
+                    // Swap visual text di DOM
+                    boxElements[i].innerText = arr[i];
+                    boxElements[j].innerText = arr[j];
+                    await wait();
                 }
-                
-                if (j !== i) updateBarColor(j, 'default-bar');
+                setBoxClass(i, 'box-default');
             }
-
-            statusDesc.innerText = `Menempatkan pivot ${pivotValue} ke posisi akhir yang benar.`;
-            await swap(i + 1, high);
-            
-            // Clean up colors
-            for (let k = low; k <= high; k++) {
-                updateBarColor(k, 'default-bar');
-            }
-            
-            updateBarColor(i + 1, 'sorted');
-            return i + 1;
+            if(j !== high) setBoxClass(j, 'box-default');
         }
 
-        // QUICK SORT Recursive
-        async function quickSort(low, high) {
-            if (low < high) {
-                let pi = await partition(low, high);
+        i++;
+        setBoxClass(i, 'box-swap');
+        setBoxClass(high, 'box-swap');
+        setStatus(`Memindahkan Pivot`, `Tempatkan pivot ${pivot} ke posisi benarnya di indeks [${i}]`);
+        await wait();
 
-                await quickSort(low, pi - 1);
-                // Mark sub-array as sorted
-                for(let k=low; k<=pi; k++) updateBarColor(k, 'sorted');
-                
-                await quickSort(pi + 1, high);
-                // Mark sub-array as sorted
-                for(let k=pi; k<=high; k++) updateBarColor(k, 'sorted');
-            } else if (low === high) {
-                updateBarColor(low, 'sorted');
-            }
-        }
+        let temp = arr[i];
+        arr[i] = arr[high];
+        arr[high] = temp;
+        
+        boxElements[i].innerText = arr[i];
+        boxElements[high].innerText = arr[high];
+        await wait();
 
-        // Start Sorting
-        btnStart.addEventListener('click', async () => {
-            if (sortingInProgress) return;
-            sortingInProgress = true;
-            btnStart.disabled = true;
-            btnRandomize.disabled = true;
-            btnStart.classList.add('opacity-50');
+        setBoxClass(high, 'box-default');
+        setBoxClass(i, 'box-sorted'); // Pivot sekarang di posisi yang benar
+        setStatus(`Pivot Selesai`, `Pivot ${pivot} sekarang berada pada posisi akhir yang terurut.`);
+        await wait();
 
-            await quickSort(0, array.length - 1);
-            
-            // Final check color
-            for (let i = 0; i < array.length; i++) {
-                updateBarColor(i, 'sorted');
-            }
-
-            statusDesc.innerText = "Selesai! Semua data telah terurut.";
-            sortingInProgress = false;
-            btnStart.disabled = false;
-            btnRandomize.disabled = false;
-            btnStart.classList.remove('opacity-50');
-        });
-
-        btnRandomize.addEventListener('click', generateArray);
-        btnReset.addEventListener('click', () => {
-            if (sortingInProgress) {
-                location.reload(); // Hard reset if sorting
-            } else {
-                generateArray();
-            }
-        });
-
-        // Initialize on load
-        window.onload = generateArray;
-    </script>
+        return i;
+    }
+</script>
 </body>
 </html>
